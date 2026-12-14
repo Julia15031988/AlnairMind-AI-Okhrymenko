@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Testing (httpx2 is the HTTP client required by FastAPI's TestClient)
+pytest==9.2.0
+httpx2==2.18.1
+
+# Linting and formatting
+ruff==0.17.7

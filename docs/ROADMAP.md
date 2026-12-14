@@ -1,0 +1,139 @@
+# ALNAIR Roadmap
+
+This is a proposal, not a commitment. Scope is approved one phase at a time.
+
+**Candidates, not decisions:** PostgreSQL, pgvector, local embedding models, and
+external or local LLM providers. Each is chosen in the phase that first needs it,
+after comparing alternatives.
+
+Every phase also requires: automated tests for new behaviour, passing lint and
+format checks, and updated documentation.
+
+## Phase 1: Project foundation, testing and basic CI
+
+- **Purpose:** establish a tested, documented baseline.
+- **Deliverables:** pytest and Ruff configuration, API tests, pinned direct
+  dependencies, a basic GitHub Actions workflow, README, project instructions,
+  this roadmap.
+- **Dependencies:** none.
+- **Acceptance criteria:** tests, lint, format check and `pip check` pass;
+  existing endpoints keep their paths and successful responses; CI runs the
+  same checks on `main` and `develop`.
+
+## Phase 2: Secure document validation and storage
+
+- **Purpose:** accept only plausible documents and keep them safely.
+- **Deliverables:** size limits, content-based type detection, safe
+  server-generated storage names, a storage interface with a local
+  implementation, error contract for rejected files.
+- **Dependencies:** Phase 1.
+- **Acceptance criteria:** mislabelled, oversized and empty files are rejected;
+  client filenames never influence storage paths; tests include malicious inputs
+  such as path traversal and malformed DOCX archives.
+- **Proposed requirements:**
+  - Configurable maximum upload size, default 20 MiB.
+  - Reject empty filenames. This changes the current behaviour, which returns
+    `200`.
+  - Validate actual document content.
+  - Generate server-controlled storage identifiers.
+  - Prevent path traversal.
+  - Protect against oversized requests and malicious archives.
+  - Add comprehensive security and regression tests.
+
+## Phase 3: PDF and DOCX parsing
+
+- **Purpose:** turn stored documents into structured text.
+- **Deliverables:** parser per format behind a common output model, preserved
+  page or section positions, handling of encrypted, corrupted and image-only
+  files, resource limits.
+- **Dependencies:** Phase 2.
+- **Acceptance criteria:** fixture documents yield the expected text and
+  positions; failures produce explicit errors; image-only documents are reported
+  rather than silently returned as empty. OCR is a separate scope decision.
+
+## Phase 4: Document metadata and database integration
+
+- **Purpose:** track documents and their processing state.
+- **Deliverables:** data model, migrations, repository layer, endpoints to list,
+  read and delete documents.
+- **Dependencies:** Phases 2 and 3. Requires a database decision.
+- **Acceptance criteria:** metadata survives restarts; migrations apply to an
+  empty database; deleting a document removes its file and derived data.
+  Authentication and document ownership must be decided here at the latest.
+
+## Phase 5: Text preprocessing and chunking
+
+- **Purpose:** prepare text for retrieval.
+- **Deliverables:** normalization, configurable chunking strategies, chunk
+  provenance (document, page or section, offsets).
+- **Dependencies:** Phases 3 and 4.
+- **Acceptance criteria:** chunking is deterministic; every chunk maps back to
+  its source; size limits and overlap are tested.
+
+## Phase 6: Embedding generation
+
+- **Purpose:** represent chunks as vectors.
+- **Deliverables:** embedding interface, one implementation, batching, recorded
+  model name and version, a small baseline retrieval dataset.
+- **Dependencies:** Phase 5. Requires a model decision.
+- **Acceptance criteria:** vectors have the expected dimensions and are tied to
+  their model version; tests run without network access; data privacy of the
+  chosen model is documented.
+
+## Phase 7: Vector search
+
+- **Purpose:** find semantically relevant chunks.
+- **Deliverables:** vector storage and index, similarity search endpoint,
+  metadata filtering, baseline retrieval metrics.
+- **Dependencies:** Phases 4 and 6. Requires a vector store decision.
+- **Acceptance criteria:** results carry provenance and scores; deleted documents
+  never appear; recall@k and latency are recorded on the baseline dataset.
+
+## Phase 8: Hybrid retrieval and reranking
+
+- **Purpose:** improve relevance beyond vector similarity.
+- **Deliverables:** keyword search, result fusion, optional reranker.
+- **Dependencies:** Phase 7.
+- **Acceptance criteria:** compared with the Phase 7 baseline on the same data;
+  a component is kept only if its measured gain justifies its cost and latency.
+
+## Phase 9: RAG pipeline and source citations
+
+- **Purpose:** answer questions from document evidence.
+- **Deliverables:** LLM provider interface, context assembly, question answering
+  endpoint, citations, refusal when evidence is insufficient.
+- **Dependencies:** Phase 8. Requires an LLM provider decision.
+- **Acceptance criteria:** every citation resolves to a retrieved chunk;
+  unanswerable questions are declined; prompt injection from document text is
+  tested; tests use a fake provider.
+
+## Phase 10: Advanced document intelligence
+
+- **Purpose:** work across whole documents and document sets.
+- **Deliverables:** summarization, comparison, detection of potential
+  contradictions and risks.
+- **Dependencies:** Phase 9.
+- **Acceptance criteria:** findings cite their sources and are presented as
+  potential issues, not conclusions; each feature has a labelled evaluation set.
+
+## Phase 11: Evaluation, benchmarking and research
+
+- **Purpose:** measure quality systematically and compare approaches.
+- **Deliverables:** versioned datasets, reproducible evaluation runner, retrieval
+  and generation metrics, experiment records.
+- **Dependencies:** consolidates the measurements begun in Phase 6; full scope
+  needs Phases 9 and 10.
+- **Acceptance criteria:** results are reproducible from recorded configuration
+  and data versions; raw results are preserved unmodified.
+
+## Phase 12: Deployment and production hardening
+
+- **Purpose:** run the platform reliably and securely.
+- **Deliverables:** containerization, deployment pipeline (extending the basic
+  CI from Phase 1), configuration and secret management, authentication and rate
+  limiting, logging and monitoring, backup and restore, locked transitive
+  dependencies.
+- **Dependencies:** the phases included in the release.
+- **Acceptance criteria:** a clean environment can be deployed from documented
+  steps; a security review has no unresolved critical findings; restore is
+  tested.

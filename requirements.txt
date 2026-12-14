@@ -1,2 +1,5 @@
-fastapi
-uvicorn[standard]
+# Direct runtime dependencies, pinned to verified versions.
+# Transitive dependencies are not pinned.
+fastapi==0.142.2
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32

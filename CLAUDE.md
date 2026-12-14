@@ -1,0 +1,111 @@
+# CLAUDE.md
+
+## Project purpose
+
+AlnairMind AI (ALNAIR) is an AI-powered document intelligence platform for PDF
+and DOCX documents, developed incrementally with both production-oriented and
+educational/research goals. It is not intended to be a thin wrapper around an
+LLM API. Phases are defined in `docs/ROADMAP.md`.
+
+## Current architecture
+
+```
+app/
+  main.py              FastAPI application, root and health endpoints
+  routers/documents.py POST /documents/upload (declared MIME type check only)
+tests/                 pytest API tests using FastAPI TestClient
+.github/workflows/     CI: pip check, Ruff, pytest (no deployment)
+docs/ROADMAP.md        Proposed phases and acceptance criteria
+```
+
+There is no storage, parsing, database or AI code yet. Do not describe planned
+capabilities as implemented.
+
+## Commands
+
+Windows, PowerShell, Python 3.12, virtual environment in `.venv`.
+
+```powershell
+# Install
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+# Run (Swagger UI: http://127.0.0.1:8000/docs)
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+
+# Test
+.\.venv\Scripts\python.exe -m pytest
+
+# Lint and format check
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+
+# Dependency consistency
+.\.venv\Scripts\python.exe -m pip check
+```
+
+CI runs these checks on Python 3.12 (Ubuntu) for pushes and pull requests
+targeting `main` and `develop`. A local pass does not mean that CI passed.
+
+## Language
+
+- Source code, comments, docstrings and technical documentation: English.
+- Explanations and development reports to the project owner: Ukrainian.
+
+## Coding conventions
+
+- Prefer explicit, readable, maintainable Python.
+- Annotate all function parameters and return values.
+- Separate concerns: routers handle HTTP; move business logic into its own
+  modules once it appears.
+- Avoid premature abstraction and overengineering.
+- Ruff configuration in `pyproject.toml` is authoritative.
+- LF line endings (enforced for tracked text formats by `.gitattributes`).
+- UTF-8 without BOM. In Windows PowerShell 5.1, `>` writes UTF-16.
+- Dependencies: runtime in `requirements.txt`, development in
+  `requirements-dev.txt`. Do not add a second dependency management system.
+  `pyproject.toml` holds tool configuration only.
+- Pin direct dependencies to exact versions (`==`). Change a version only
+  deliberately, and run all checks afterwards.
+
+## Git workflow
+
+- Work happens on `develop`; `main` is the primary branch.
+- Never commit, push, merge or switch branches without explicit user approval.
+- Never run destructive Git operations (reset, checkout/restore over changes,
+  clean, force push, history rewriting).
+- Preserve existing staged and unstaged work.
+
+## Security requirements
+
+- Never commit secrets. Keep them in ignored `.env` files.
+- Treat uploaded files, filenames and MIME types as untrusted input.
+- A declared MIME type is not proof of file content.
+- Never build filesystem paths from client-supplied filenames.
+- Do not log document contents or secrets.
+
+## Documentation requirements
+
+- Update `README.md` when behaviour, setup or limitations change.
+- Keep implemented and planned functionality clearly separated.
+- Update this file when architecture or commands change.
+
+## Incremental development rules
+
+- Work only within the approved task and phase.
+- Do not introduce architectural changes without approval.
+- Preserve backward compatibility (endpoint paths and response contracts) unless
+  a change is explicitly approved.
+- Technologies listed as candidates in the roadmap are not decisions; ask before
+  adopting one.
+- Do not modify unrelated projects.
+- Never fabricate test results.
+- Never silently modify experimental results.
+
+## Definition of done
+
+1. The behaviour is implemented and stays within the approved scope.
+2. New features have appropriate automated tests.
+3. `pytest`, `ruff check`, `ruff format --check` and `pip check` all pass.
+4. Documentation and limitations are up to date.
+5. `git status` and `git diff` show no unrelated changes.
+6. The report to the owner is in Ukrainian and states what was not verified.
