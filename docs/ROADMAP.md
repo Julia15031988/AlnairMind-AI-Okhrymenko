@@ -41,7 +41,8 @@ format checks, and updated documentation.
   - Add comprehensive security and regression tests.
 - **Subphases:**
   - 2.1 Configuration and request protection (implemented).
-  - 2.2 Document validation.
+  - 2.2.1 Common document validation and error schema (implemented).
+  - 2.2 (remaining) PDF and DOCX structural validation.
   - 2.3 Document identity.
   - 2.4 Storage service (add a Windows CI job first).
   - 2.5 Integration and security testing.
@@ -182,11 +183,10 @@ Recorded for future work. None of these items is approved for implementation.
 
 | Item                                                  | Planned            |
 | ----------------------------------------------------- | ------------------ |
-| Uploaded file content is not validated                | Phase 2            |
+| Document structure is not validated                   | Phase 2.2          |
 | Two different `413` response formats                  | Unscheduled        |
 | No concurrency limit or slow-client timeout           | Phase 12           |
 | Truncated file parts are not closed explicitly        | Upstream Starlette |
 | No storage quota                                      | Phase 4            |
-| Empty and path-like filenames are accepted            | Phase 2            |
 | No authentication or authorization                    | Phase 4 at latest  |
 | No rate limiting                                      | Phase 12           |

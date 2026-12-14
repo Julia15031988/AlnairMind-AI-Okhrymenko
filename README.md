@@ -3,7 +3,7 @@
 An AI-powered document intelligence platform, built incrementally as an
 independent AI engineering project.
 
-> **Status:** Phase 2.1 (configuration and request protection). The application
+> **Status:** Phase 2.2.1 (common document validation). The application
 > is an API skeleton. No AI capabilities are implemented yet.
 
 ## Motivation
@@ -27,17 +27,60 @@ keeping its educational and research value.
 | ------ | ------------------- | -------------------------------------------------- |
 | GET    | `/`                 | Returns the application name and status            |
 | GET    | `/health`           | Returns `{"status": "ok"}`                         |
-| POST   | `/documents/upload` | Checks declared MIME type and size; returns metadata |
+| POST   | `/documents/upload` | Checks upload metadata and size; returns metadata  |
 
-The upload endpoint accepts a multipart field named `file`:
+## Upload validation
 
-| Case                             | Response                           |
-| -------------------------------- | ---------------------------------- |
-| Declared type is PDF or DOCX     | `200` with `filename`, `content_type` |
-| Declared type is anything else   | `415`                              |
-| Document or request is too large | `413`                              |
-| Malformed multipart data         | `400` or `422`                     |
-| No file provided                 | `422`                              |
+`POST /documents/upload` accepts exactly one multipart part, a file named
+`file`. A successful response is `200` with `filename` and `content_type`, both
+as submitted.
+
+| Rule | Status | `code` |
+| ---- | ------ | ------ |
+| Exactly one part, named `file` | `422` | `unexpected_parts` |
+| Filename is not empty or whitespace and has at most 255 characters | `422` | `invalid_filename` |
+| Filename contains no `/` or `\`, no drive prefix such as `C:` and no control characters | `422` | `invalid_filename` |
+| Filename has a name before the extension | `422` | `invalid_filename` |
+| Extension is `.pdf` or `.docx`, in any letter case | `415` | `unsupported_media_type` |
+| Declared MIME type is the PDF or DOCX type, written exactly | `415` | `unsupported_media_type` |
+| Extension and declared MIME type agree | `415` | `type_mismatch` |
+| File is within the document size limit | `413` | `payload_too_large` |
+| File is not empty | `422` | `empty_file` |
+
+The first rule that fails determines the response. Invalid filenames are
+rejected, never cleaned up. Unicode names, including Ukrainian ones, are
+accepted; the length limit counts characters, not bytes.
+
+**These rules do not verify document structure.** Any non-empty bytes with a
+matching name and MIME type are accepted.
+
+Filename details:
+
+- Percent sequences such as `%2F` are kept as literal text and not decoded.
+  Browsers send quotes and line breaks in this form.
+- A backslash anywhere in the part header, other than in an escaped quote, is
+  rejected. The multipart parser would otherwise shorten `C:\dir\a.pdf` to
+  `a.pdf` before the application sees it.
+- The extended `filename*=` syntax is ignored, as RFC 7578 requires.
+- Bytes that are not valid UTF-8 are decoded as Latin-1.
+- Characters that only affect display, such as right-to-left overrides, are
+  accepted. Escape filenames before showing them.
+
+### Error responses
+
+Errors raised by the application have this shape:
+
+```json
+{"detail": "The file is empty.", "code": "empty_file"}
+```
+
+Three responses come from the framework and have no `code`:
+
+| Situation | Response |
+| --------- | -------- |
+| `file` is missing or is not a file | `422`, FastAPI's `detail` list |
+| Malformed multipart data | `400` with `detail`, or `422` for a truncated body |
+| Request body over the limit | `413`, see below |
 
 ## Planned capabilities
 
@@ -190,7 +233,7 @@ Clients should rely on the status code. The body has one of two formats:
 | --------------------------------------------------- | ---- |
 | `Content-Length` declares more than the body limit  | Plain text `Content Too Large` |
 | Body exceeds the limit while being received         | `{"detail": "Content Too Large"}` |
-| Body fits, but the file exceeds the document limit  | `{"detail": "The document exceeds the maximum allowed size."}` |
+| Body fits, but the file exceeds the document limit  | `{"detail": "The document exceeds the maximum allowed size.", "code": "payload_too_large"}` |
 
 The difference between plain text and JSON comes from Starlette and is accepted
 for now.
@@ -255,13 +298,15 @@ secrets and deploys nothing.
 
 ## Current limitations
 
-- **File content is not validated.** Only the MIME type declared by the client is
-  checked. Any bytes labelled as PDF or DOCX are accepted.
+- **Document structure is not validated.** Signatures, PDF structure and DOCX
+  archives are not inspected, and nothing scans for malware.
+- **Rejected requests are still parsed in full.** Extra parts are refused only
+  after parsing, within the request-body limit.
 - **Size limits apply per request only.** Concurrent uploads can together use a
   large amount of disk and memory, and slow clients can hold connections open.
   There are no request timeouts or concurrency limits in the application.
-- **Filenames are returned unsanitized**, exactly as supplied, including empty
-  names and path-like values. They must not be used as filesystem paths.
+- **Filenames are untrusted metadata.** They are validated but remain
+  client-supplied and must not be used as filesystem paths.
 - **Files are not stored or parsed.**
 - **No authentication, authorization, storage quotas or rate limiting.**
   Authentication and quotas are planned for Phase 4. Until then, run the

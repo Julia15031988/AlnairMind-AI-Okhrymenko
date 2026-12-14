@@ -1,0 +1,48 @@
+"""HTTP representation of application errors."""
+
+from typing import Any
+
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from app.validation.errors import DocumentValidationError, ErrorCode
+
+STATUS_BY_CODE = {
+    ErrorCode.UNSUPPORTED_MEDIA_TYPE: status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+    ErrorCode.TYPE_MISMATCH: status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+    ErrorCode.INVALID_FILENAME: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ErrorCode.EMPTY_FILE: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ErrorCode.UNEXPECTED_PARTS: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ErrorCode.PAYLOAD_TOO_LARGE: status.HTTP_413_CONTENT_TOO_LARGE,
+}
+
+
+class ErrorResponse(BaseModel):
+    """Body of an error raised by the application."""
+
+    detail: str
+    code: ErrorCode
+
+
+class RequestValidationResponse(BaseModel):
+    """Body of FastAPI's own 422 response, for example for a missing file."""
+
+    detail: list[dict[str, Any]]
+
+
+async def _handle_document_validation_error(
+    request: Request, error: Exception
+) -> JSONResponse:
+    assert isinstance(error, DocumentValidationError)
+    body = ErrorResponse(detail=error.detail, code=error.code)
+    return JSONResponse(
+        status_code=STATUS_BY_CODE[error.code],
+        content=body.model_dump(mode="json"),
+    )
+
+
+def register_error_handlers(application: FastAPI) -> None:
+    application.add_exception_handler(
+        DocumentValidationError, _handle_document_validation_error
+    )

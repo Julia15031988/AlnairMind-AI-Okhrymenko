@@ -1,21 +1,35 @@
 """Document upload endpoints."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Request, UploadFile, status
 
 from app.config import Settings
-
-PDF_MIME_TYPE = "application/pdf"
-DOCX_MIME_TYPE = (
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-)
-ALLOWED_MIME_TYPES = frozenset({PDF_MIME_TYPE, DOCX_MIME_TYPE})
+from app.errors import ErrorResponse, RequestValidationResponse
+from app.validation.common import validate_document, validate_form_fields
 
 router = APIRouter(
     prefix="/documents",
     tags=["documents"],
 )
+
+UPLOAD_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status.HTTP_413_CONTENT_TOO_LARGE: {
+        "model": ErrorResponse,
+        "description": (
+            "The document is too large. An oversized request body is rejected "
+            "earlier, without a code and possibly as plain text."
+        ),
+    },
+    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: {
+        "model": ErrorResponse,
+        "description": "Unsupported or mismatched file type.",
+    },
+    status.HTTP_422_UNPROCESSABLE_CONTENT: {
+        "model": ErrorResponse | RequestValidationResponse,
+        "description": "Rejected upload, or a missing or non-file field.",
+    },
+}
 
 
 def get_settings(request: Request) -> Settings:
@@ -24,49 +38,35 @@ def get_settings(request: Request) -> Settings:
     return settings
 
 
-@router.post(
-    "/upload",
-    responses={
-        status.HTTP_413_CONTENT_TOO_LARGE: {
-            "description": "The request body or the document is too large.",
-        },
-        status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: {
-            "description": "The declared MIME type is not PDF or DOCX.",
-        },
-    },
-)
+@router.post("/upload", responses=UPLOAD_ERROR_RESPONSES)
 async def upload_document(
+    request: Request,
     file: Annotated[UploadFile, File()],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict[str, str]:
     """Accept a PDF or DOCX upload and return its basic metadata.
 
-    Only the MIME type declared by the client is checked. This is preliminary
-    validation: the file content is not inspected, so a successful response does
-    not prove that the file is a real or intact PDF or DOCX document.
+    The filename, extension, declared MIME type, size and form shape are
+    checked. The document's structure is not, so a successful response does not
+    prove that the file is a real, intact or harmless PDF or DOCX document.
 
-    The document size is checked here, after multipart parsing. The limit on the
-    whole request body is enforced earlier by middleware.
+    The size of the whole request body is limited earlier by middleware.
 
-    The file is not persisted. The returned filename is client-supplied,
-    unsanitized data and must never be used to build a filesystem path.
+    The file is not persisted. The returned filename is client-supplied
+    metadata and must never be used to build a filesystem path.
     """
-    content_type = file.content_type
-    if content_type not in ALLOWED_MIME_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Only PDF and DOCX files are allowed.",
-        )
-
-    # An unknown size is rejected rather than trusted.
-    if file.size is None or file.size > settings.max_document_size_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail="The document exceeds the maximum allowed size.",
-        )
+    # FastAPI has already parsed the form; this returns the cached result.
+    form = await request.form()
+    validate_form_fields([name for name, _ in form.multi_items()])
+    document = validate_document(
+        filename=file.filename,
+        content_disposition=file.headers.get("content-disposition", ""),
+        content_type=file.content_type,
+        size=file.size,
+        max_size=settings.max_document_size_bytes,
+    )
 
     return {
-        # UploadFile.filename is typed as optional.
-        "filename": file.filename or "",
-        "content_type": content_type,
+        "filename": document.filename,
+        "content_type": document.content_type,
     }

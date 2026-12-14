@@ -17,7 +17,10 @@ from tests.helpers import (
 )
 
 BODY_LIMIT = SMALL_DOCUMENT_LIMIT + SMALL_OVERHEAD
-DOCUMENT_TOO_LARGE = {"detail": "The document exceeds the maximum allowed size."}
+DOCUMENT_TOO_LARGE = {
+    "detail": "The document exceeds the maximum allowed size.",
+    "code": "payload_too_large",
+}
 BODY_TOO_LARGE = {"detail": "Content Too Large"}
 HEADERS = {"Content-Type": MULTIPART_CONTENT_TYPE}
 OVERSIZED_FILE = BODY_LIMIT * 4
@@ -30,7 +33,7 @@ def upload(client: TestClient, size: int) -> tuple[int, dict[str, str]]:
     return response.status_code, response.json()
 
 
-@pytest.mark.parametrize("size", [0, SMALL_DOCUMENT_LIMIT - 1, SMALL_DOCUMENT_LIMIT])
+@pytest.mark.parametrize("size", [1, SMALL_DOCUMENT_LIMIT - 1, SMALL_DOCUMENT_LIMIT])
 def test_document_within_limit_is_accepted(small_client: TestClient, size: int) -> None:
     assert upload(small_client, size)[0] == 200
 

@@ -20,6 +20,30 @@ PART_HEAD = (
 PART_TAIL = f"\r\n--{BOUNDARY}--\r\n".encode()
 
 
+def raw_part(
+    disposition: str | bytes = 'name="file"; filename="a.pdf"',
+    content_type: str | None = PDF_MIME_TYPE,
+    data: bytes = b"data",
+) -> bytes:
+    """Return one part with full control over its headers.
+
+    HTTP clients escape some characters in filenames, which would hide the case
+    under test.
+    """
+    if isinstance(disposition, str):
+        disposition = disposition.encode()
+    head = f"--{BOUNDARY}\r\n".encode()
+    head += b"Content-Disposition: form-data; " + disposition + b"\r\n"
+    if content_type is not None:
+        head += f"Content-Type: {content_type}\r\n".encode()
+    return head + b"\r\n" + data + b"\r\n"
+
+
+def raw_body(*parts: bytes) -> bytes:
+    """Close a sequence of parts into a complete multipart body."""
+    return b"".join(parts) + f"--{BOUNDARY}--\r\n".encode()
+
+
 def multipart_body(size: int) -> bytes:
     """Return a complete multipart body with one file of ``size`` bytes."""
     return PART_HEAD + b"x" * size + PART_TAIL

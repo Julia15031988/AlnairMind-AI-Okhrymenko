@@ -4,6 +4,7 @@ from fastapi import APIRouter, FastAPI
 from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
 from app.config import Settings
+from app.errors import register_error_handlers
 from app.routers.documents import router as documents_router
 
 system_router = APIRouter()
@@ -39,6 +40,7 @@ def create_app(settings: Settings) -> FastAPI:
         max_body_size=settings.max_request_body_bytes,
     )
 
+    register_error_handlers(application)
     application.include_router(system_router)
     application.include_router(documents_router)
     return application

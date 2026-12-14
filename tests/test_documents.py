@@ -49,7 +49,10 @@ def test_upload_with_unsupported_mime_type_returns_415(
     )
 
     assert response.status_code == 415
-    assert response.json() == {"detail": "Only PDF and DOCX files are allowed."}
+    assert response.json() == {
+        "detail": "Only PDF and DOCX files are allowed.",
+        "code": "unsupported_media_type",
+    }
 
 
 def test_upload_without_file_returns_422(client: TestClient) -> None:

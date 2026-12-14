@@ -14,7 +14,9 @@ app/
   main.py              create_app(settings) factory, root and health endpoints,
                        request-body limit middleware
   config.py            Settings (ALNAIR_ environment variables)
-  routers/documents.py POST /documents/upload (declared MIME type and size checks)
+  routers/documents.py POST /documents/upload (HTTP only)
+  validation/          common upload rules and error codes (no HTTP imports)
+  errors.py            error schema and error code to HTTP status mapping
 tests/                 pytest API tests using FastAPI TestClient
 .github/workflows/     CI: pip check, Ruff, pytest (no deployment)
 docs/ROADMAP.md        Proposed phases and acceptance criteria
@@ -59,6 +61,13 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
   `.env.example` and `README.md` at the same time.
 - Read settings from `app.state.settings`; do not create global settings objects.
 - Tests use `create_app(Settings(...))` with small limits.
+
+## Error handling
+
+- Raise `DocumentValidationError` with an `ErrorCode`; the HTTP status is mapped
+  in `app/errors.py`. Error codes are part of the API contract.
+- Never put submitted values, paths or exception text into `detail`.
+- Reject invalid filenames; never sanitize them.
 
 ## Coding conventions
 

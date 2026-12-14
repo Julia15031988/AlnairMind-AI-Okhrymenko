@@ -22,10 +22,14 @@ from tests.helpers import (
     AsgiResult,
     body_message,
     call_upload,
+    raw_body,
+    raw_part,
 )
 
 DATA = PART_HEAD + b"x" * 600
 COMPLETE = DATA + PART_TAIL
+# Two of these still fit within the small request-body limit.
+SMALL = b"x" * 300
 
 
 class TrackedFile(tempfile.SpooledTemporaryFile):  # type: ignore[type-arg]
@@ -70,6 +74,38 @@ SCENARIOS: dict[str, tuple[list[Message], bool, int | None]] = {
         400,
     ),
     "cancelled": ([body_message(DATA, more=True)], True, None),
+    "rejected-filename": (
+        [
+            body_message(
+                raw_body(raw_part('name="file"; filename="../a.pdf"', data=SMALL)),
+                more=False,
+            )
+        ],
+        False,
+        422,
+    ),
+    "duplicate-file-parts": (
+        [
+            body_message(
+                raw_body(raw_part(data=SMALL), raw_part(data=SMALL)), more=False
+            )
+        ],
+        False,
+        422,
+    ),
+    "unexpected-file-field": (
+        [
+            body_message(
+                raw_body(
+                    raw_part('name="other"; filename="b.pdf"', data=SMALL),
+                    raw_part(data=SMALL),
+                ),
+                more=False,
+            )
+        ],
+        False,
+        422,
+    ),
     "malformed": (
         [
             body_message(DATA, more=True),
@@ -91,6 +127,7 @@ def test_temporary_file_is_closed_and_removed(
 
     assert result.status == status
     assert TrackedFile.kept, "no temporary file was created"
+    assert len(TrackedFile.kept) == len(TrackedFile.instances)
     assert all(file._rolled and file.closed for file in TrackedFile.kept)
     assert list(temporary_directory.iterdir()) == []
 
