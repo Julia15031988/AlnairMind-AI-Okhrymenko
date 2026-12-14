@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     multipart_overhead_bytes: int = Field(default=64 * 1024, gt=0)
     """Allowance for boundaries and part headers on top of the document size."""
 
+    max_pdf_pages: int = Field(default=1000, gt=0)
+    """Largest accepted number of pages in a PDF document."""
+
     @property
     def max_request_body_bytes(self) -> int:
         """Largest accepted size of a whole HTTP request body."""

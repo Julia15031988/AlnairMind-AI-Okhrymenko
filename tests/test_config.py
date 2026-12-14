@@ -14,6 +14,7 @@ from app.main import create_app
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SIZE_VARIABLE = "ALNAIR_MAX_DOCUMENT_SIZE_BYTES"
 OVERHEAD_VARIABLE = "ALNAIR_MULTIPART_OVERHEAD_BYTES"
+PAGES_VARIABLE = "ALNAIR_MAX_PDF_PAGES"
 
 
 def test_default_settings() -> None:
@@ -22,6 +23,7 @@ def test_default_settings() -> None:
     assert settings.max_document_size_bytes == 20_971_520
     assert settings.multipart_overhead_bytes == 65_536
     assert settings.max_request_body_bytes == 21_037_056
+    assert settings.max_pdf_pages == 1000
 
 
 def test_environment_variables_override_defaults(
@@ -29,14 +31,16 @@ def test_environment_variables_override_defaults(
 ) -> None:
     monkeypatch.setenv(SIZE_VARIABLE, "100")
     monkeypatch.setenv(OVERHEAD_VARIABLE, "7")
+    monkeypatch.setenv(PAGES_VARIABLE, "3")
 
     settings = Settings()
 
     assert settings.max_document_size_bytes == 100
     assert settings.max_request_body_bytes == 107
+    assert settings.max_pdf_pages == 3
 
 
-@pytest.mark.parametrize("variable", [SIZE_VARIABLE, OVERHEAD_VARIABLE])
+@pytest.mark.parametrize("variable", [SIZE_VARIABLE, OVERHEAD_VARIABLE, PAGES_VARIABLE])
 @pytest.mark.parametrize("value", ["0", "-1", "1.5", "20MB", ""])
 def test_invalid_environment_value_is_rejected(
     monkeypatch: pytest.MonkeyPatch, variable: str, value: str
@@ -48,7 +52,8 @@ def test_invalid_environment_value_is_rejected(
 
 
 @pytest.mark.parametrize(
-    "field", ["max_document_size_bytes", "multipart_overhead_bytes"]
+    "field",
+    ["max_document_size_bytes", "multipart_overhead_bytes", "max_pdf_pages"],
 )
 @pytest.mark.parametrize("value", [0, -1])
 def test_non_positive_limit_is_rejected(field: str, value: int) -> None:

@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.validation.common import DOCX_MIME_TYPE, PDF_MIME_TYPE
+from tests.factories import make_pdf
 from tests.helpers import (
     MULTIPART_CONTENT_TYPE,
     UPLOAD_URL,
@@ -37,7 +38,7 @@ def test_unicode_and_uppercase_names_are_accepted(
     client: TestClient, filename: str, content_type: str
 ) -> None:
     response = client.post(
-        UPLOAD_URL, files={"file": (filename, b"data", content_type)}
+        UPLOAD_URL, files={"file": (filename, make_pdf(), content_type)}
     )
 
     assert response.status_code == 200

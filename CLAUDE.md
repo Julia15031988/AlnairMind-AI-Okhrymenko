@@ -15,7 +15,9 @@ app/
                        request-body limit middleware
   config.py            Settings (ALNAIR_ environment variables)
   routers/documents.py POST /documents/upload (HTTP only)
-  validation/          common upload rules and error codes (no HTTP imports)
+  validation/          upload rules and error codes (no HTTP imports);
+                       common.py, pdf.py
+  concurrency.py       bounded worker threads that finish before cancellation
   errors.py            error schema and error code to HTTP status mapping
 tests/                 pytest API tests using FastAPI TestClient
 .github/workflows/     CI: pip check, Ruff, pytest (no deployment)
@@ -68,6 +70,13 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
   in `app/errors.py`. Error codes are part of the API contract.
 - Never put submitted values, paths or exception text into `detail`.
 - Reject invalid filenames; never sanitize them.
+
+## Document parsing
+
+- Run parsers through `run_to_completion_in_thread`, never on the event loop.
+- Parse strictly; do not repair documents without an approved, documented policy.
+- Never log or return parser exception messages; they can quote document content.
+- Generate test documents in code (`tests/factories.py`); commit no fixtures.
 
 ## Coding conventions
 

@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from tests.conftest import SMALL_DOCUMENT_LIMIT, SMALL_OVERHEAD
+from tests.factories import make_pdf, pdf_of_size
 from tests.helpers import (
     MULTIPART_CONTENT_TYPE,
     PART_HEAD,
@@ -27,13 +28,16 @@ OVERSIZED_FILE = BODY_LIMIT * 4
 
 
 def upload(client: TestClient, size: int) -> tuple[int, dict[str, str]]:
+    """Upload a structurally valid PDF of exactly ``size`` bytes."""
     response = client.post(
-        UPLOAD_URL, files={"file": ("a.pdf", b"x" * size, PDF_MIME_TYPE)}
+        UPLOAD_URL, files={"file": ("a.pdf", pdf_of_size(size), PDF_MIME_TYPE)}
     )
     return response.status_code, response.json()
 
 
-@pytest.mark.parametrize("size", [1, SMALL_DOCUMENT_LIMIT - 1, SMALL_DOCUMENT_LIMIT])
+@pytest.mark.parametrize(
+    "size", [len(make_pdf()), SMALL_DOCUMENT_LIMIT - 1, SMALL_DOCUMENT_LIMIT]
+)
 def test_document_within_limit_is_accepted(small_client: TestClient, size: int) -> None:
     assert upload(small_client, size)[0] == 200
 
@@ -113,7 +117,13 @@ def test_request_body_limit_boundary(
 
     response = small_client.post(UPLOAD_URL, content=body, headers=HEADERS)
 
-    assert response.status_code == 413  # the file itself is over its own limit
+    # Within the body limit the file is still over its own limit, which is
+    # checked before its (invalid) content is looked at.
+    assert response.status_code == 413
+    if is_parsed:
+        assert response.json() == DOCUMENT_TOO_LARGE
+    else:
+        assert response.text == "Content Too Large"  # declared length, plain text
     assert bool(parsed_requests) is is_parsed
 
 

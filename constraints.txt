@@ -8,8 +8,10 @@
 # output, which only describes one platform. See README.md for updates.
 
 # --- Runtime: direct (must match requirements.txt) ---
+anyio==4.16.0
 fastapi==0.142.2
 pydantic-settings==2.16.4
+pypdf==7.4.0
 python-multipart==0.0.32
 starlette==1.10.0
 uvicorn==0.54.0
@@ -17,7 +19,6 @@ uvicorn==0.54.0
 # --- Runtime: transitive ---
 annotated-doc==0.0.7
 annotated-types==0.8.0
-anyio==4.16.0
 click==8.5.1
 h11==0.16.0
 httptools==0.9.0

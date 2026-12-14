@@ -10,11 +10,13 @@ import uvicorn
 from fastapi import FastAPI
 
 from tests.conftest import SMALL_DOCUMENT_LIMIT, SMALL_OVERHEAD
+from tests.factories import pdf_of_size
 from tests.helpers import (
     MULTIPART_CONTENT_TYPE,
     PART_HEAD,
     UPLOAD_URL,
     multipart_body,
+    multipart_file,
 )
 
 BODY_LIMIT = SMALL_DOCUMENT_LIMIT + SMALL_OVERHEAD
@@ -63,7 +65,7 @@ def chunked(data: bytes) -> bytes:
 
 
 def test_upload_within_limit_is_accepted(port: int) -> None:
-    body = multipart_body(SMALL_DOCUMENT_LIMIT)
+    body = multipart_file(pdf_of_size(SMALL_DOCUMENT_LIMIT))
 
     assert exchange(port, f"Content-Length: {len(body)}", body) == 200
 

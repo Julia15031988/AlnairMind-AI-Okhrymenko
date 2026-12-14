@@ -1,7 +1,9 @@
 # Direct runtime dependencies, pinned to verified versions.
 # Transitive dependencies are not pinned.
+anyio==4.16.0
 fastapi==0.142.2
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32
 pydantic-settings==2.16.4
+pypdf==7.4.0
 starlette==1.10.0

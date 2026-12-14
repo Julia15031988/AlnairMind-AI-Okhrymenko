@@ -3,7 +3,7 @@
 An AI-powered document intelligence platform, built incrementally as an
 independent AI engineering project.
 
-> **Status:** Phase 2.2.1 (common document validation). The application
+> **Status:** Phase 2.2.2 (PDF structural validation). The application
 > is an API skeleton. No AI capabilities are implemented yet.
 
 ## Motivation
@@ -51,8 +51,9 @@ The first rule that fails determines the response. Invalid filenames are
 rejected, never cleaned up. Unicode names, including Ukrainian ones, are
 accepted; the length limit counts characters, not bytes.
 
-**These rules do not verify document structure.** Any non-empty bytes with a
-matching name and MIME type are accepted.
+These common rules do not look inside the file. PDF files are then checked as
+described below; **DOCX content is not inspected yet**, so any non-empty bytes
+with a DOCX name and MIME type are accepted.
 
 Filename details:
 
@@ -65,6 +66,60 @@ Filename details:
 - Bytes that are not valid UTF-8 are decoded as Latin-1.
 - Characters that only affect display, such as right-to-left overrides, are
   accepted. Escape filenames before showing them.
+
+### PDF structural validation
+
+PDF uploads that pass the rules above are parsed with pypdf. All failures are
+`422`.
+
+| Rule | `code` |
+| ---- | ------ |
+| Starts with `%PDF-1.x` or `%PDF-2.x` at byte 0, with nothing before it | `invalid_document` |
+| `%%EOF` appears in the last 1024 bytes | `invalid_document` |
+| Cross-reference table, trailer `/Root` and page tree are readable | `invalid_document` |
+| Not encrypted, including with an empty password | `encrypted_document` |
+| Has at least one page | `invalid_document` |
+| Has no more than `ALNAIR_MAX_PDF_PAGES` pages | `pdf_page_limit_exceeded` |
+
+**Parsing policy: strict, no repair.** pypdf runs with `strict=True`. Documents
+with wrong cross-reference offsets or missing page objects are rejected, although
+many viewers would repair and open them. Some real files produced by faulty
+software will be refused; saving them again in a PDF viewer usually fixes this.
+The end-marker and `/Root` rules are additional because pypdf tolerates both
+defects even in strict mode. Compatibility has not been measured on a corpus of
+real-world documents.
+
+Limits of this check:
+
+- Page contents, fonts and images are not decoded, so damage inside them is not
+  detected. No text is extracted and nothing embedded is executed.
+- A file cut exactly at the end of an earlier incremental revision is a valid
+  document and is accepted.
+- A few bytes after `%%EOF` are accepted, as are files that are also valid as
+  another format (polyglots) if they start with the PDF signature.
+- Certificate-based (public-key) encryption is rejected as `invalid_document`,
+  not `encrypted_document`.
+
+**A successful check is not a malware scan.** JavaScript, attachments, launch
+actions and external links are neither detected nor removed.
+
+The default limit of 1000 pages covers ordinary reports, contracts and most
+books, while validating that many took about 0.3 s on the development machine.
+Later processing cost grows with page count.
+
+### Resource protection
+
+- Parsing runs in worker threads, at most 2 at a time per process. Other requests
+  wait; the number of waiting requests is not limited.
+- **A running parser cannot be stopped, and there is no time limit.** A cancelled
+  request waits for its thread to finish.
+- Walking the page tree stops at `2 × page limit + 100` nodes. Reading the
+  cross-reference table and arrays happens first: a 10 MiB file declaring
+  100 000 pages took about 4 s and 40 MiB before rejection.
+- Parser limits against oversized streams are pypdf's defaults. Memory use and
+  CPU time are not bounded by the application.
+- Before documents from untrusted users are processed publicly, parsing must
+  move to isolated processes with CPU, memory and time limits.
 
 ### Error responses
 
@@ -102,6 +157,8 @@ None of the following is implemented yet:
 - Python 3.12
 - FastAPI, served by Uvicorn
 - python-multipart for file uploads
+- pypdf 7.4.0 for PDF structural validation
+- AnyIO for running the PDF parser in worker threads
 - pydantic-settings for configuration
 - pytest and FastAPI `TestClient` (with httpx2) for tests
 - Ruff for linting and formatting
@@ -202,8 +259,9 @@ the application must not be exposed to other machines yet.
 | ---------------------------------- | ---------- | -------------------------------- |
 | `ALNAIR_MAX_DOCUMENT_SIZE_BYTES`   | `20971520` | Largest accepted file (20 MiB)   |
 | `ALNAIR_MULTIPART_OVERHEAD_BYTES`  | `65536`    | Extra allowance for the request  |
+| `ALNAIR_MAX_PDF_PAGES`             | `1000`     | Largest accepted PDF page count  |
 
-Both must be positive integers; otherwise the application fails to start.
+All must be positive integers; otherwise the application fails to start.
 Changes need a restart. Misspelled variable names are silently ignored.
 
 The application does not read `.env` files itself. To use one, copy
@@ -298,8 +356,9 @@ secrets and deploys nothing.
 
 ## Current limitations
 
-- **Document structure is not validated.** Signatures, PDF structure and DOCX
-  archives are not inspected, and nothing scans for malware.
+- **DOCX structure is not validated.** DOCX archives are not inspected.
+- **Nothing scans for malware.** PDF validation is structural only, and runs
+  without process isolation or time limits.
 - **Rejected requests are still parsed in full.** Extra parts are refused only
   after parsing, within the request-body limit.
 - **Size limits apply per request only.** Concurrent uploads can together use a

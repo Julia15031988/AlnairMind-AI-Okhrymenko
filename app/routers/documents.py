@@ -1,12 +1,19 @@
 """Document upload endpoints."""
 
+from functools import partial
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile, status
 
+from app.concurrency import run_to_completion_in_thread
 from app.config import Settings
 from app.errors import ErrorResponse, RequestValidationResponse
-from app.validation.common import validate_document, validate_form_fields
+from app.validation.common import (
+    PDF_MIME_TYPE,
+    validate_document,
+    validate_form_fields,
+)
+from app.validation.pdf import validate_pdf
 
 router = APIRouter(
     prefix="/documents",
@@ -47,8 +54,8 @@ async def upload_document(
     """Accept a PDF or DOCX upload and return its basic metadata.
 
     The filename, extension, declared MIME type, size and form shape are
-    checked. The document's structure is not, so a successful response does not
-    prove that the file is a real, intact or harmless PDF or DOCX document.
+    checked. PDF files are also checked structurally; DOCX files are not yet. A
+    successful response never proves that a file is free of malware.
 
     The size of the whole request body is limited earlier by middleware.
 
@@ -65,6 +72,11 @@ async def upload_document(
         size=file.size,
         max_size=settings.max_document_size_bytes,
     )
+    if document.content_type == PDF_MIME_TYPE:
+        await run_to_completion_in_thread(
+            partial(validate_pdf, file.file, max_pages=settings.max_pdf_pages),
+            request.app.state.pdf_limiter,
+        )
 
     return {
         "filename": document.filename,

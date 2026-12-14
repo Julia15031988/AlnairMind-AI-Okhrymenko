@@ -12,6 +12,9 @@ class ErrorCode(StrEnum):
     EMPTY_FILE = "empty_file"
     UNEXPECTED_PARTS = "unexpected_parts"
     PAYLOAD_TOO_LARGE = "payload_too_large"
+    INVALID_DOCUMENT = "invalid_document"
+    ENCRYPTED_DOCUMENT = "encrypted_document"
+    PDF_PAGE_LIMIT_EXCEEDED = "pdf_page_limit_exceeded"
 
 
 class DocumentValidationError(Exception):

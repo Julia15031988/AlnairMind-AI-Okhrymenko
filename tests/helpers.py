@@ -1,11 +1,14 @@
 """Helpers for building multipart requests and driving the app over ASGI."""
 
 import asyncio
+import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
 from starlette.types import ASGIApp, Message
+
+from tests.factories import make_pdf
 
 BOUNDARY = "test-boundary"
 MULTIPART_CONTENT_TYPE = f"multipart/form-data; boundary={BOUNDARY}"
@@ -23,7 +26,7 @@ PART_TAIL = f"\r\n--{BOUNDARY}--\r\n".encode()
 def raw_part(
     disposition: str | bytes = 'name="file"; filename="a.pdf"',
     content_type: str | None = PDF_MIME_TYPE,
-    data: bytes = b"data",
+    data: bytes = make_pdf(),
 ) -> bytes:
     """Return one part with full control over its headers.
 
@@ -44,9 +47,14 @@ def raw_body(*parts: bytes) -> bytes:
     return b"".join(parts) + f"--{BOUNDARY}--\r\n".encode()
 
 
+def multipart_file(data: bytes) -> bytes:
+    """Return a complete multipart body whose one file contains ``data``."""
+    return PART_HEAD + data + PART_TAIL
+
+
 def multipart_body(size: int) -> bytes:
-    """Return a complete multipart body with one file of ``size`` bytes."""
-    return PART_HEAD + b"x" * size + PART_TAIL
+    """Return a multipart body with a file of ``size`` bytes that is not a PDF."""
+    return multipart_file(b"x" * size)
 
 
 def body_message(chunk: bytes, *, more: bool) -> Message:
@@ -66,12 +74,14 @@ def call_upload(
     *,
     content_length: int | None = None,
     cancel_when_idle: bool = False,
+    cancel_when: threading.Event | None = None,
 ) -> AsgiResult:
     """Send raw ASGI messages to the upload endpoint.
 
     Unlike an HTTP client, this lets ``Content-Length`` disagree with the body.
     With ``cancel_when_idle`` the request task is cancelled once all messages
     have been consumed, as happens when a server aborts a stalled request.
+    ``cancel_when`` instead cancels as soon as that event is set.
     """
     queue = list(messages)
     headers = [(b"content-type", MULTIPART_CONTENT_TYPE.encode())]
@@ -107,7 +117,11 @@ def call_upload(
                 result.body += message.get("body", b"")
 
         request = asyncio.ensure_future(app(scope, receive, send))
-        if cancel_when_idle:
+        if cancel_when is not None:
+            assert await asyncio.to_thread(cancel_when.wait, 5)
+            request.cancel()
+            await asyncio.wait({request}, timeout=5)
+        elif cancel_when_idle:
             await asyncio.wait_for(idle.wait(), timeout=5)
             request.cancel()
             await asyncio.wait({request})

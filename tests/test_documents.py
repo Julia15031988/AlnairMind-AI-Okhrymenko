@@ -1,12 +1,14 @@
 """Tests for the document upload endpoint.
 
-These tests cover validation of the *declared* MIME type only. The payloads are
-deliberately not real documents: the API does not inspect file content yet, so
-nothing here verifies document integrity or authenticity.
+These tests cover the basic request and response contract. PDF structure is tested
+in test_upload_pdf.py. DOCX content is not inspected yet, so DOCX payloads here
+are deliberately not real documents.
 """
 
 import pytest
 from fastapi.testclient import TestClient
+
+from tests.factories import make_pdf
 
 UPLOAD_URL = "/documents/upload"
 PDF_MIME_TYPE = "application/pdf"
@@ -17,19 +19,19 @@ PLACEHOLDER_CONTENT = b"placeholder bytes, not a real document"
 
 
 @pytest.mark.parametrize(
-    ("filename", "content_type"),
+    ("filename", "content_type", "content"),
     [
-        ("report.pdf", PDF_MIME_TYPE),
-        ("report.docx", DOCX_MIME_TYPE),
+        ("report.pdf", PDF_MIME_TYPE, make_pdf()),
+        ("report.docx", DOCX_MIME_TYPE, PLACEHOLDER_CONTENT),
     ],
     ids=["pdf", "docx"],
 )
 def test_upload_with_allowed_mime_type_returns_metadata(
-    client: TestClient, filename: str, content_type: str
+    client: TestClient, filename: str, content_type: str, content: bytes
 ) -> None:
     response = client.post(
         UPLOAD_URL,
-        files={"file": (filename, PLACEHOLDER_CONTENT, content_type)},
+        files={"file": (filename, content, content_type)},
     )
 
     assert response.status_code == 200
@@ -61,11 +63,11 @@ def test_upload_without_file_returns_422(client: TestClient) -> None:
     assert response.status_code == 422
 
 
-def test_upload_does_not_inspect_file_content(client: TestClient) -> None:
-    """Document a known limitation; replace when content validation is added."""
+def test_upload_does_not_inspect_docx_content(client: TestClient) -> None:
+    """Document a known limitation; replace when DOCX validation is added."""
     response = client.post(
         UPLOAD_URL,
-        files={"file": ("fake.pdf", b"this is plain text", PDF_MIME_TYPE)},
+        files={"file": ("fake.docx", b"this is plain text", DOCX_MIME_TYPE)},
     )
 
     assert response.status_code == 200

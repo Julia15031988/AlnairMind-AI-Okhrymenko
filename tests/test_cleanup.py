@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from starlette import formparsers
 from starlette.types import Message
 
+from tests.factories import make_encrypted_pdf, pdf_of_size
 from tests.helpers import (
     PART_HEAD,
     PART_TAIL,
@@ -27,7 +28,7 @@ from tests.helpers import (
 )
 
 DATA = PART_HEAD + b"x" * 600
-COMPLETE = DATA + PART_TAIL
+COMPLETE = PART_HEAD + pdf_of_size(600) + PART_TAIL
 # Two of these still fit within the small request-body limit.
 SMALL = b"x" * 300
 
@@ -101,6 +102,16 @@ SCENARIOS: dict[str, tuple[list[Message], bool, int | None]] = {
                     raw_part(data=SMALL),
                 ),
                 more=False,
+            )
+        ],
+        False,
+        422,
+    ),
+    "invalid-pdf": ([body_message(DATA + PART_TAIL, more=False)], False, 422),
+    "encrypted-pdf": (
+        [
+            body_message(
+                PART_HEAD + make_encrypted_pdf("secret") + PART_TAIL, more=False
             )
         ],
         False,
