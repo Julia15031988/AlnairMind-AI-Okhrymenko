@@ -27,7 +27,7 @@ Windows, PowerShell, Python 3.12, virtual environment in `.venv`.
 
 ```powershell
 # Install
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c constraints.txt
 
 # Run (Swagger UI: http://127.0.0.1:8000/docs)
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
@@ -66,6 +66,12 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
   `pyproject.toml` holds tool configuration only.
 - Pin direct dependencies to exact versions (`==`). Change a version only
   deliberately, and run all checks afterwards.
+- `constraints.txt` pins all packages for Windows and Linux; install with `-c`.
+  Update it together with the requirements files, keep its platform markers,
+  and never replace it with `pip freeze` output. Follow "Updating dependencies"
+  in `README.md`.
+- Keep `opentelemetry-api` at 1.45.x (at least 1.45.2) until FastAPI is
+  upgraded; see "OpenTelemetry version" in `README.md`.
 
 ## Git workflow
 

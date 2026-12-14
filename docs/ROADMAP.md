@@ -131,9 +131,34 @@ format checks, and updated documentation.
 - **Purpose:** run the platform reliably and securely.
 - **Deliverables:** containerization, deployment pipeline (extending the basic
   CI from Phase 1), configuration and secret management, authentication and rate
-  limiting, logging and monitoring, backup and restore, locked transitive
-  dependencies.
+  limiting, logging and monitoring, backup and restore, hash-verified
+  dependency lock.
 - **Dependencies:** the phases included in the release.
 - **Acceptance criteria:** a clean environment can be deployed from documented
   steps; a security review has no unresolved critical findings; restore is
   tested.
+
+## Known technical debt
+
+Recorded for future work. None of these items is approved for implementation.
+
+### Reproducibility
+
+| Item                                                  | Planned            |
+| ----------------------------------------------------- | ------------------ |
+| Dependency versions are not hash-verified             | Phase 12           |
+| A package missing from `constraints.txt` is not detected | Unscheduled     |
+| pip, build tools and Python patch version not pinned  | Phase 12           |
+| CI covers Ubuntu only; no Windows job                 | Unscheduled        |
+| No automated advisory monitoring or update proposals  | Unscheduled        |
+| `opentelemetry-api` held at 1.45.x                    | Next FastAPI update |
+
+### Security
+
+| Item                                                  | Planned            |
+| ----------------------------------------------------- | ------------------ |
+| Uploaded file content is not validated                | Phase 2            |
+| No upload size or request size limit                  | Phase 2            |
+| Empty and path-like filenames are accepted            | Phase 2            |
+| No authentication or authorization                    | Phase 4 at latest  |
+| No rate limiting                                      | Phase 12           |
