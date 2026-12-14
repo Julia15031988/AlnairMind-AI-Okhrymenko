@@ -1,14 +1,13 @@
 """Tests for the document upload endpoint.
 
-These tests cover the basic request and response contract. PDF structure is tested
-in test_upload_pdf.py. DOCX content is not inspected yet, so DOCX payloads here
-are deliberately not real documents.
+These tests cover the basic request and response contract. Document structure is
+tested in test_upload_pdf.py and test_upload_docx.py.
 """
 
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.factories import make_pdf
+from tests.factories import make_docx, make_pdf
 
 UPLOAD_URL = "/documents/upload"
 PDF_MIME_TYPE = "application/pdf"
@@ -22,7 +21,7 @@ PLACEHOLDER_CONTENT = b"placeholder bytes, not a real document"
     ("filename", "content_type", "content"),
     [
         ("report.pdf", PDF_MIME_TYPE, make_pdf()),
-        ("report.docx", DOCX_MIME_TYPE, PLACEHOLDER_CONTENT),
+        ("report.docx", DOCX_MIME_TYPE, make_docx()),
     ],
     ids=["pdf", "docx"],
 )
@@ -61,13 +60,3 @@ def test_upload_without_file_returns_422(client: TestClient) -> None:
     response = client.post(UPLOAD_URL)
 
     assert response.status_code == 422
-
-
-def test_upload_does_not_inspect_docx_content(client: TestClient) -> None:
-    """Document a known limitation; replace when DOCX validation is added."""
-    response = client.post(
-        UPLOAD_URL,
-        files={"file": ("fake.docx", b"this is plain text", DOCX_MIME_TYPE)},
-    )
-
-    assert response.status_code == 200

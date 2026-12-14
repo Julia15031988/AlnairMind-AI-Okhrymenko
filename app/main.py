@@ -8,9 +8,9 @@ from app.config import Settings
 from app.errors import register_error_handlers
 from app.routers.documents import router as documents_router
 
-# PDF parsing is pure-Python and CPU-bound, so more threads would add memory use
-# rather than throughput.
-PDF_PARSING_CONCURRENCY = 2
+# Shared by all document parsers. Parsing is CPU-bound and largely holds the GIL,
+# so more threads would add memory use rather than throughput.
+PARSER_CONCURRENCY = 2
 
 system_router = APIRouter()
 
@@ -38,7 +38,7 @@ def create_app(settings: Settings) -> FastAPI:
         version="0.1.0",
     )
     application.state.settings = settings
-    application.state.pdf_limiter = anyio.CapacityLimiter(PDF_PARSING_CONCURRENCY)
+    application.state.parser_limiter = anyio.CapacityLimiter(PARSER_CONCURRENCY)
 
     # Applies to every HTTP route. See "Upload size limits" in README.md.
     application.add_middleware(

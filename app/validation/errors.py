@@ -15,6 +15,8 @@ class ErrorCode(StrEnum):
     INVALID_DOCUMENT = "invalid_document"
     ENCRYPTED_DOCUMENT = "encrypted_document"
     PDF_PAGE_LIMIT_EXCEEDED = "pdf_page_limit_exceeded"
+    UNSAFE_ARCHIVE = "unsafe_archive"
+    ARCHIVE_LIMIT_EXCEEDED = "archive_limit_exceeded"
 
 
 class DocumentValidationError(Exception):

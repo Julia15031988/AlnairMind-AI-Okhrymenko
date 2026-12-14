@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.validation.common import DOCX_MIME_TYPE, PDF_MIME_TYPE
-from tests.factories import make_pdf
+from tests.factories import make_docx, make_pdf
 from tests.helpers import (
     MULTIPART_CONTENT_TYPE,
     UPLOAD_URL,
@@ -28,17 +28,18 @@ def assert_error(result: tuple[int, dict[str, object]], status: int, code: str) 
 
 
 @pytest.mark.parametrize(
-    ("filename", "content_type"),
+    ("filename", "content_type", "content"),
     [
-        ("Звіт.pdf", PDF_MIME_TYPE),
-        ("ДОГОВІР.DOCX", DOCX_MIME_TYPE),
+        ("Звіт.pdf", PDF_MIME_TYPE, make_pdf()),
+        ("ДОГОВІР.DOCX", DOCX_MIME_TYPE, make_docx()),
     ],
+    ids=["pdf", "docx"],
 )
 def test_unicode_and_uppercase_names_are_accepted(
-    client: TestClient, filename: str, content_type: str
+    client: TestClient, filename: str, content_type: str, content: bytes
 ) -> None:
     response = client.post(
-        UPLOAD_URL, files={"file": (filename, make_pdf(), content_type)}
+        UPLOAD_URL, files={"file": (filename, content, content_type)}
     )
 
     assert response.status_code == 200

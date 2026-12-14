@@ -9,6 +9,7 @@
 
 # --- Runtime: direct (must match requirements.txt) ---
 anyio==4.16.0
+defusedxml==0.7.1
 fastapi==0.142.2
 pydantic-settings==2.16.4
 pypdf==7.4.0

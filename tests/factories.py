@@ -1,6 +1,9 @@
-"""Programmatically generated PDF documents. No binary fixtures are stored."""
+"""Programmatically generated PDF and DOCX documents. No binary fixtures."""
 
 import io
+import struct
+import warnings
+import zipfile
 from functools import cache
 
 from pypdf import PdfWriter
@@ -90,3 +93,112 @@ def make_xref_stream_pdf() -> bytes:
     out += table + b"\nendstream\nendobj\n"
     out += f"startxref\n{xref_offset}\n%%EOF\n".encode()
     return bytes(out)
+
+
+TRANSITIONAL = (
+    "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+)
+STRICT = (
+    "http://purl.oclc.org/ooxml/wordprocessingml/main",
+    "http://purl.oclc.org/ooxml/officeDocument/relationships",
+)
+MAIN_CONTENT_TYPE = (
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+)
+
+
+def docx_parts(variant: tuple[str, str] = TRANSITIONAL) -> dict[str, bytes]:
+    """Return the three required parts of a minimal DOCX package."""
+    namespace, relationships = variant
+    return {
+        "[Content_Types].xml": (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'content-types"><Default Extension="rels" ContentType="application/'
+            'vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            f'<Override PartName="/word/document.xml" '
+            f'ContentType="{MAIN_CONTENT_TYPE}"/></Types>'
+        ).encode(),
+        "_rels/.rels": (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+            f'relationships"><Relationship Id="rId1" '
+            f'Type="{relationships}/officeDocument" Target="word/document.xml"/>'
+            "</Relationships>"
+        ).encode(),
+        "word/document.xml": (
+            f'<w:document xmlns:w="{namespace}"><w:body><w:p><w:r><w:t>Hello'
+            "</w:t></w:r></w:p></w:body></w:document>"
+        ).encode(),
+    }
+
+
+def make_zip(
+    entries: list[tuple[str | zipfile.ZipInfo, bytes]],
+    compression: int = zipfile.ZIP_DEFLATED,
+) -> bytes:
+    buffer = io.BytesIO()
+    with warnings.catch_warnings():
+        # Duplicate names are written deliberately by some tests.
+        warnings.simplefilter("ignore", UserWarning)
+        with zipfile.ZipFile(buffer, "w", compression) as archive:
+            for name, content in entries:
+                archive.writestr(name, content)
+    return buffer.getvalue()
+
+
+def make_docx(
+    extra: dict[str, bytes] | None = None,
+    *,
+    variant: tuple[str, str] = TRANSITIONAL,
+    compression: int = zipfile.ZIP_DEFLATED,
+) -> bytes:
+    """Return a DOCX package. ``extra`` adds or replaces parts."""
+    parts = docx_parts(variant) | (extra or {})
+    return make_zip(list(parts.items()), compression)
+
+
+def patch_entry(
+    data: bytes,
+    name: str,
+    *,
+    local: bool = True,
+    central: bool = True,
+    flags: int | None = None,
+    method: int | None = None,
+    crc: int | None = None,
+    file_size: int | None = None,
+) -> bytes:
+    """Overwrite header fields of one ZIP entry, to create inconsistent archives."""
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        offset = archive.getinfo(name).header_offset
+    result = bytearray(data)
+    record = data.index(b"PK\x01\x02")
+    while struct.unpack_from("<L", data, record + 42)[0] != offset:
+        record = data.index(b"PK\x01\x02", record + 4)
+    for enabled, start in ((local, offset + 6), (central, record + 8)):
+        if not enabled:
+            continue
+        # Flags, method, time, date, CRC, compressed size, size: same layout.
+        for value, position, layout in (
+            (flags, 0, "<H"),
+            (method, 2, "<H"),
+            (crc, 8, "<L"),
+            (file_size, 16, "<L"),
+        ):
+            if value is not None:
+                struct.pack_into(layout, result, start + position, value)
+    return bytes(result)
+
+
+def make_ole(*streams: str) -> bytes:
+    """Return a minimal OLE compound file header with named directory entries."""
+    header = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1".ljust(512, b"\x00")
+    directory = b""
+    for name in ("Root Entry", *streams):
+        encoded = (name + "\0").encode("utf-16-le")
+        kind = 5 if name == "Root Entry" else 2
+        entry = encoded.ljust(64, b"\x00") + struct.pack("<HB", len(encoded), kind)
+        directory += entry.ljust(128, b"\x00")
+    return header + directory.ljust(512, b"\x00")

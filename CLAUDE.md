@@ -16,7 +16,7 @@ app/
   config.py            Settings (ALNAIR_ environment variables)
   routers/documents.py POST /documents/upload (HTTP only)
   validation/          upload rules and error codes (no HTTP imports);
-                       common.py, pdf.py
+                       common.py, pdf.py, docx.py
   concurrency.py       bounded worker threads that finish before cancellation
   errors.py            error schema and error code to HTTP status mapping
 tests/                 pytest API tests using FastAPI TestClient
@@ -76,6 +76,9 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
 - Run parsers through `run_to_completion_in_thread`, never on the event loop.
 - Parse strictly; do not repair documents without an approved, documented policy.
 - Never log or return parser exception messages; they can quote document content.
+- Parse XML from documents only with defusedxml, with DTDs forbidden.
+- Never extract archive entries to the filesystem.
+- All parsers share `app.state.parser_limiter`; do not add separate pools.
 - Generate test documents in code (`tests/factories.py`); commit no fixtures.
 
 ## Coding conventions

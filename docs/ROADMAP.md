@@ -43,7 +43,7 @@ format checks, and updated documentation.
   - 2.1 Configuration and request protection (implemented).
   - 2.2.1 Common document validation and error schema (implemented).
   - 2.2.2 PDF structural validation (implemented).
-  - 2.2.3 DOCX structural validation.
+  - 2.2.3 DOCX structural validation (implemented).
   - 2.3 Document identity.
   - 2.4 Storage service (add a Windows CI job first).
   - 2.5 Integration and security testing.
@@ -184,8 +184,8 @@ Recorded for future work. None of these items is approved for implementation.
 
 | Item                                                  | Planned            |
 | ----------------------------------------------------- | ------------------ |
-| DOCX structure is not validated                       | Phase 2.2.3        |
-| PDF parsing has no process isolation or time limit    | Before public use  |
+| Only the main DOCX parts are parsed as XML            | Phase 3            |
+| Parsing has no process isolation or time limit        | Before public use  |
 | Unlimited queue of requests waiting for the parser    | Phase 12           |
 | Two different `413` response formats                  | Unscheduled        |
 | No concurrency limit or slow-client timeout           | Phase 12           |

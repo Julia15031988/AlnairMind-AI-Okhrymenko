@@ -3,7 +3,7 @@
 An AI-powered document intelligence platform, built incrementally as an
 independent AI engineering project.
 
-> **Status:** Phase 2.2.2 (PDF structural validation). The application
+> **Status:** Phase 2.2.3 (DOCX structural validation). The application
 > is an API skeleton. No AI capabilities are implemented yet.
 
 ## Motivation
@@ -51,9 +51,8 @@ The first rule that fails determines the response. Invalid filenames are
 rejected, never cleaned up. Unicode names, including Ukrainian ones, are
 accepted; the length limit counts characters, not bytes.
 
-These common rules do not look inside the file. PDF files are then checked as
-described below; **DOCX content is not inspected yet**, so any non-empty bytes
-with a DOCX name and MIME type are accepted.
+These common rules do not look inside the file. PDF and DOCX files are then
+checked structurally, as described below.
 
 Filename details:
 
@@ -107,17 +106,85 @@ The default limit of 1000 pages covers ordinary reports, contracts and most
 books, while validating that many took about 0.3 s on the development machine.
 Later processing cost grows with page count.
 
+### DOCX structural validation
+
+A DOCX file is a ZIP package of XML parts. It is checked in this order, without
+extracting anything to disk. All failures are `422`.
+
+| Rule | `code` |
+| ---- | ------ |
+| Starts with a ZIP local file header | `invalid_document` |
+| OLE file holding `EncryptionInfo` and `EncryptedPackage` streams | `encrypted_document` |
+| Any other OLE file, such as a legacy `.doc` | `invalid_document` |
+| Ends with a plain end record: no ZIP64, archive comment, leading or trailing data | `invalid_document` |
+| Central directory is at most `entries × 512 + 4096` bytes | `archive_limit_exceeded` |
+| No more entries than the limit | `archive_limit_exceeded` |
+| Names are unique ignoring case, relative, without `..`, `.`, empty parts, `\`, drive letters or control characters | `unsafe_archive` |
+| Entries are regular files or directories; no symbolic links or devices | `unsafe_archive` |
+| No encrypted entries | `encrypted_document` |
+| Only stored or deflated compression | `unsafe_archive` |
+| No VBA parts or macro-enabled content types | `unsafe_archive` |
+| No overlapping entries or unreferenced data between them | `unsafe_archive` |
+| Local headers agree with the central directory | `invalid_document` |
+| Every entry decompresses to its declared size and CRC | `invalid_document` |
+| Uncompressed, ratio, XML size and XML depth limits | `archive_limit_exceeded` |
+| `[Content_Types].xml`, `_rels/.rels` and `word/document.xml` are present | `invalid_document` |
+| These three parts are well-formed XML without any DTD or entities | `invalid_document` |
+| `word/document.xml` has an `Override` with the WordprocessingML main type | `invalid_document` |
+| Exactly one internal main-document relationship, pointing to `word/document.xml` | `invalid_document` |
+| Root is `document` with exactly one `body`, in the matching namespace | `invalid_document` |
+
+**Supported variants:** Transitional and Strict OOXML. The relationship type and
+the document namespace must belong to the same variant.
+
+**This is not OOXML schema validation.** Only the items above are checked. Other
+XML parts are not parsed, so their well-formedness is unknown; any later stage
+that reads them must use defusedxml too. External relationships, such as
+hyperlinks and linked images, are neither inspected nor retrieved.
+
+**It is not a malware scan.** Embedded objects, ActiveX controls, remote template
+references and field codes are not detected or removed. Macro rules cover the
+standard VBA part names and content types only.
+
+Compatibility trade-offs: documents whose main part has another name, or gets its
+content type only from a `Default` element, are rejected, although the packaging
+standard allows both. So are archives with comments, ZIP64 structures or prefixed
+data. A template created by Word (shipped with python-docx) is accepted; no
+wider corpus of real documents has been tested, including files saved by
+LibreOffice or Google Docs.
+
+#### DOCX limits and their reasons
+
+| Limit | Default | Reason |
+| ----- | ------- | ------ |
+| Entries | 1000 | Ordinary documents have tens of parts; many images need more |
+| Total uncompressed size | 100 MiB | Five times the upload limit, room for poorly compressed media |
+| Compression ratio | 100 | Applied only to entries over 1 MiB after decompression |
+| XML part size (`.xml`, `.rels`) | 20 MiB | Very large for text; about 4–5 s to parse on the development machine |
+| XML nesting depth (fixed) | 256 | Far beyond nested tables in ordinary documents |
+
+The ratio is not applied to small entries, because short repetitive XML
+compresses very well and cannot exhaust anything. Highly repetitive large parts
+can exceed it: a generated table of 100 000 identical empty cells (1.8 MiB) had
+a ratio of about 400 and was rejected. Raise the setting if real documents are
+refused.
+
+Decompression is incremental and limits apply to the bytes actually produced,
+not to declared sizes. This bounds the work per file, but not the total across
+queued requests, and it does not protect against defects in zlib, expat or
+`zipfile`.
+
 ### Resource protection
 
-- Parsing runs in worker threads, at most 2 at a time per process. Other requests
-  wait; the number of waiting requests is not limited.
+- PDF and DOCX validation run in worker threads and share one limit of 2 at a
+  time per process. Other requests wait; their number is not limited.
 - **A running parser cannot be stopped, and there is no time limit.** A cancelled
   request waits for its thread to finish.
 - Walking the page tree stops at `2 × page limit + 100` nodes. Reading the
   cross-reference table and arrays happens first: a 10 MiB file declaring
   100 000 pages took about 4 s and 40 MiB before rejection.
-- Parser limits against oversized streams are pypdf's defaults. Memory use and
-  CPU time are not bounded by the application.
+- Parser limits against oversized PDF streams are pypdf's defaults. Overall
+  memory use and CPU time are not bounded by the application.
 - Before documents from untrusted users are processed publicly, parsing must
   move to isolated processes with CPU, memory and time limits.
 
@@ -158,7 +225,8 @@ None of the following is implemented yet:
 - FastAPI, served by Uvicorn
 - python-multipart for file uploads
 - pypdf 7.4.0 for PDF structural validation
-- AnyIO for running the PDF parser in worker threads
+- `zipfile` (standard library) and defusedxml 0.7.1 for DOCX validation
+- AnyIO for running the validators in worker threads
 - pydantic-settings for configuration
 - pytest and FastAPI `TestClient` (with httpx2) for tests
 - Ruff for linting and formatting
@@ -260,6 +328,10 @@ the application must not be exposed to other machines yet.
 | `ALNAIR_MAX_DOCUMENT_SIZE_BYTES`   | `20971520` | Largest accepted file (20 MiB)   |
 | `ALNAIR_MULTIPART_OVERHEAD_BYTES`  | `65536`    | Extra allowance for the request  |
 | `ALNAIR_MAX_PDF_PAGES`             | `1000`     | Largest accepted PDF page count  |
+| `ALNAIR_MAX_DOCX_ENTRIES`          | `1000`     | Most entries in a DOCX archive   |
+| `ALNAIR_MAX_DOCX_UNCOMPRESSED_BYTES` | `104857600` | Total size after decompression |
+| `ALNAIR_MAX_DOCX_COMPRESSION_RATIO`  | `100`       | Ratio for entries over 1 MiB   |
+| `ALNAIR_MAX_DOCX_XML_PART_BYTES`     | `20971520`  | Largest XML part               |
 
 All must be positive integers; otherwise the application fails to start.
 Changes need a restart. Misspelled variable names are silently ignored.
@@ -356,9 +428,8 @@ secrets and deploys nothing.
 
 ## Current limitations
 
-- **DOCX structure is not validated.** DOCX archives are not inspected.
-- **Nothing scans for malware.** PDF validation is structural only, and runs
-  without process isolation or time limits.
+- **Nothing scans for malware.** PDF and DOCX validation is structural only,
+  and runs without process isolation or time limits.
 - **Rejected requests are still parsed in full.** Extra parts are refused only
   after parsing, within the request-body limit.
 - **Size limits apply per request only.** Concurrent uploads can together use a

@@ -24,6 +24,10 @@ def test_default_settings() -> None:
     assert settings.multipart_overhead_bytes == 65_536
     assert settings.max_request_body_bytes == 21_037_056
     assert settings.max_pdf_pages == 1000
+    assert settings.max_docx_entries == 1000
+    assert settings.max_docx_uncompressed_bytes == 104_857_600
+    assert settings.max_docx_compression_ratio == 100
+    assert settings.max_docx_xml_part_bytes == 20_971_520
 
 
 def test_environment_variables_override_defaults(
@@ -53,7 +57,15 @@ def test_invalid_environment_value_is_rejected(
 
 @pytest.mark.parametrize(
     "field",
-    ["max_document_size_bytes", "multipart_overhead_bytes", "max_pdf_pages"],
+    [
+        "max_document_size_bytes",
+        "multipart_overhead_bytes",
+        "max_pdf_pages",
+        "max_docx_entries",
+        "max_docx_uncompressed_bytes",
+        "max_docx_compression_ratio",
+        "max_docx_xml_part_bytes",
+    ],
 )
 @pytest.mark.parametrize("value", [0, -1])
 def test_non_positive_limit_is_rejected(field: str, value: int) -> None:
@@ -99,3 +111,24 @@ def test_env_example_lists_exactly_the_supported_variables() -> None:
         f"ALNAIR_{name.upper()}": str(field.default)
         for name, field in Settings.model_fields.items()
     }
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "max_docx_entries",
+        "max_docx_uncompressed_bytes",
+        "max_docx_compression_ratio",
+        "max_docx_xml_part_bytes",
+    ],
+)
+def test_docx_limit_is_read_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    variable = f"ALNAIR_{field.upper()}"
+    monkeypatch.setenv(variable, "7")
+    assert getattr(Settings(), field) == 7
+
+    monkeypatch.setenv(variable, "0")
+    with pytest.raises(ValidationError):
+        Settings()

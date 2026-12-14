@@ -16,7 +16,8 @@ from fastapi import FastAPI
 from starlette import formparsers
 from starlette.types import Message
 
-from tests.factories import make_encrypted_pdf, pdf_of_size
+from app.validation.common import DOCX_MIME_TYPE
+from tests.factories import make_docx, make_encrypted_pdf, pdf_of_size
 from tests.helpers import (
     PART_HEAD,
     PART_TAIL,
@@ -31,6 +32,9 @@ DATA = PART_HEAD + b"x" * 600
 COMPLETE = PART_HEAD + pdf_of_size(600) + PART_TAIL
 # Two of these still fit within the small request-body limit.
 SMALL = b"x" * 300
+_DOCX = 'name="file"; filename="a.docx"'
+DOCX_PART = raw_part(_DOCX, DOCX_MIME_TYPE, make_docx())
+BAD_DOCX_PART = raw_part(_DOCX, DOCX_MIME_TYPE, SMALL)
 
 
 class TrackedFile(tempfile.SpooledTemporaryFile):  # type: ignore[type-arg]
@@ -117,6 +121,12 @@ SCENARIOS: dict[str, tuple[list[Message], bool, int | None]] = {
         False,
         422,
     ),
+    "accepted-docx": (
+        [body_message(raw_body(DOCX_PART), more=False)],
+        False,
+        200,
+    ),
+    "invalid-docx": ([body_message(raw_body(BAD_DOCX_PART), more=False)], False, 422),
     "malformed": (
         [
             body_message(DATA, more=True),

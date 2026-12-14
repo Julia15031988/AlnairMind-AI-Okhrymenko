@@ -9,10 +9,10 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.main import PDF_PARSING_CONCURRENCY, create_app
+from app.main import PARSER_CONCURRENCY, create_app
 from app.routers import documents as documents_router
 from app.validation.common import DOCX_MIME_TYPE, PDF_MIME_TYPE
-from tests.factories import make_encrypted_pdf, make_pdf
+from tests.factories import make_docx, make_encrypted_pdf, make_pdf
 from tests.helpers import UPLOAD_URL, body_message, call_upload, multipart_file
 
 
@@ -72,7 +72,7 @@ def test_docx_is_not_passed_to_the_pdf_validator(
 
     monkeypatch.setattr(documents_router, "validate_pdf", fail)
 
-    assert upload(client, b"data", "a.docx", DOCX_MIME_TYPE)[0] == 200
+    assert upload(client, make_docx(), "a.docx", DOCX_MIME_TYPE)[0] == 200
 
 
 @pytest.mark.parametrize(
@@ -134,7 +134,7 @@ def test_parsing_runs_in_a_bounded_number_of_worker_threads(
                 asyncio.create_task(
                     client.post(UPLOAD_URL, content=body, headers=headers)
                 )
-                for _ in range(PDF_PARSING_CONCURRENCY + 3)
+                for _ in range(PARSER_CONCURRENCY + 3)
             ]
             await asyncio.sleep(0.3)
             # The event loop stays responsive while the parsers are blocked.
@@ -145,8 +145,8 @@ def test_parsing_runs_in_a_bounded_number_of_worker_threads(
     health, statuses = asyncio.run(run())
 
     assert health == 200
-    assert statuses == [200] * (PDF_PARSING_CONCURRENCY + 3)
-    assert peak[0] == PDF_PARSING_CONCURRENCY
+    assert statuses == [200] * (PARSER_CONCURRENCY + 3)
+    assert peak[0] == PARSER_CONCURRENCY
     assert threading.get_ident() not in threads
 
 

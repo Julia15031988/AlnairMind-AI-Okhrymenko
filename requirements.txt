@@ -1,6 +1,7 @@
 # Direct runtime dependencies, pinned to verified versions.
 # Transitive dependencies are not pinned.
 anyio==4.16.0
+defusedxml==0.7.1
 fastapi==0.142.2
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32

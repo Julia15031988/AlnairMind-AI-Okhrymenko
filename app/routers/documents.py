@@ -9,10 +9,12 @@ from app.concurrency import run_to_completion_in_thread
 from app.config import Settings
 from app.errors import ErrorResponse, RequestValidationResponse
 from app.validation.common import (
+    DOCX_MIME_TYPE,
     PDF_MIME_TYPE,
     validate_document,
     validate_form_fields,
 )
+from app.validation.docx import DocxLimits, validate_docx
 from app.validation.pdf import validate_pdf
 
 router = APIRouter(
@@ -54,8 +56,8 @@ async def upload_document(
     """Accept a PDF or DOCX upload and return its basic metadata.
 
     The filename, extension, declared MIME type, size and form shape are
-    checked. PDF files are also checked structurally; DOCX files are not yet. A
-    successful response never proves that a file is free of malware.
+    checked, then the structure of the PDF or DOCX file. A successful response
+    never proves that a file is free of malware.
 
     The size of the whole request body is limited earlier by middleware.
 
@@ -72,11 +74,24 @@ async def upload_document(
         size=file.size,
         max_size=settings.max_document_size_bytes,
     )
-    if document.content_type == PDF_MIME_TYPE:
-        await run_to_completion_in_thread(
-            partial(validate_pdf, file.file, max_pages=settings.max_pdf_pages),
-            request.app.state.pdf_limiter,
-        )
+    validators = {
+        PDF_MIME_TYPE: partial(
+            validate_pdf, file.file, max_pages=settings.max_pdf_pages
+        ),
+        DOCX_MIME_TYPE: partial(
+            validate_docx,
+            file.file,
+            limits=DocxLimits(
+                max_entries=settings.max_docx_entries,
+                max_uncompressed_bytes=settings.max_docx_uncompressed_bytes,
+                max_compression_ratio=settings.max_docx_compression_ratio,
+                max_xml_part_bytes=settings.max_docx_xml_part_bytes,
+            ),
+        ),
+    }
+    await run_to_completion_in_thread(
+        validators[document.content_type], request.app.state.parser_limiter
+    )
 
     return {
         "filename": document.filename,
