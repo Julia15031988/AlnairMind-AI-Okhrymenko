@@ -11,8 +11,10 @@ LLM API. Phases are defined in `docs/ROADMAP.md`.
 
 ```
 app/
-  main.py              FastAPI application, root and health endpoints
-  routers/documents.py POST /documents/upload (declared MIME type check only)
+  main.py              create_app(settings) factory, root and health endpoints,
+                       request-body limit middleware
+  config.py            Settings (ALNAIR_ environment variables)
+  routers/documents.py POST /documents/upload (declared MIME type and size checks)
 tests/                 pytest API tests using FastAPI TestClient
 .github/workflows/     CI: pip check, Ruff, pytest (no deployment)
 docs/ROADMAP.md        Proposed phases and acceptance criteria
@@ -51,6 +53,13 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
 - Source code, comments, docstrings and technical documentation: English.
 - Explanations and development reports to the project owner: Ukrainian.
 
+## Configuration
+
+- Add a setting only when the code that uses it is implemented, and add it to
+  `.env.example` and `README.md` at the same time.
+- Read settings from `app.state.settings`; do not create global settings objects.
+- Tests use `create_app(Settings(...))` with small limits.
+
 ## Coding conventions
 
 - Prefer explicit, readable, maintainable Python.
@@ -86,6 +95,13 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
 - Never commit secrets. Keep them in ignored `.env` files.
 - Treat uploaded files, filenames and MIME types as untrusted input.
 - A declared MIME type is not proof of file content.
+- Structural validation is never a guarantee that a document is free of malware.
+- The application is local-only until authentication and storage quotas exist
+  (Phase 4). Do not suggest or configure public exposure.
+- Document processing must have process isolation and resource limits before it
+  is exposed publicly.
+- Keep request-body protection (`RequestBodyLimitMiddleware`) in place; do not
+  replace it with custom code without approval.
 - Never build filesystem paths from client-supplied filenames.
 - Do not log document contents or secrets.
 

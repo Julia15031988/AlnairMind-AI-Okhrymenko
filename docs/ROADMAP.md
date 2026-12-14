@@ -39,6 +39,31 @@ format checks, and updated documentation.
   - Prevent path traversal.
   - Protect against oversized requests and malicious archives.
   - Add comprehensive security and regression tests.
+- **Subphases:**
+  - 2.1 Configuration and request protection (implemented).
+  - 2.2 Document validation.
+  - 2.3 Document identity.
+  - 2.4 Storage service (add a Windows CI job first).
+  - 2.5 Integration and security testing.
+- **Approved decisions:**
+  - API contract changes are introduced by the subphase that needs them.
+  - Use Starlette's `RequestBodyLimitMiddleware`; accept its two `413` formats.
+  - PDF validation may use worker threads during local development. Process
+    isolation and resource limits are required before public exposure.
+  - Duplicates are allowed; each successful upload gets a new UUID.
+  - Metadata is kept in `metadata.json` until Phase 4.
+  - Reject PDF files with bytes before the PDF signature.
+  - Reject DOCX macros. External hyperlinks are allowed as metadata, and
+    external resources are never retrieved automatically.
+  - Authentication and storage quotas arrive in Phase 4; until then the
+    application stays local-only.
+- **Phase 2.1 acceptance criteria:**
+  - Limits are configurable and invalid configuration stops startup.
+  - Over-limit requests get `413` with a declared, missing or understated
+    `Content-Length`, and do not reach the upload endpoint.
+  - A file exactly at the document limit is accepted; one byte more is rejected.
+  - Temporary files do not outlive rejected, interrupted or malformed uploads.
+  - The behaviour is verified against a real Uvicorn server.
 
 ## Phase 3: PDF and DOCX parsing
 
@@ -158,7 +183,10 @@ Recorded for future work. None of these items is approved for implementation.
 | Item                                                  | Planned            |
 | ----------------------------------------------------- | ------------------ |
 | Uploaded file content is not validated                | Phase 2            |
-| No upload size or request size limit                  | Phase 2            |
+| Two different `413` response formats                  | Unscheduled        |
+| No concurrency limit or slow-client timeout           | Phase 12           |
+| Truncated file parts are not closed explicitly        | Upstream Starlette |
+| No storage quota                                      | Phase 4            |
 | Empty and path-like filenames are accepted            | Phase 2            |
 | No authentication or authorization                    | Phase 4 at latest  |
 | No rate limiting                                      | Phase 12           |

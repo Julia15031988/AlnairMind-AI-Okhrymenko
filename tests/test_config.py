@@ -1,0 +1,96 @@
+"""Tests for settings and the application factory."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from app.config import Settings
+from app.main import create_app
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SIZE_VARIABLE = "ALNAIR_MAX_DOCUMENT_SIZE_BYTES"
+OVERHEAD_VARIABLE = "ALNAIR_MULTIPART_OVERHEAD_BYTES"
+
+
+def test_default_settings() -> None:
+    settings = Settings()
+
+    assert settings.max_document_size_bytes == 20_971_520
+    assert settings.multipart_overhead_bytes == 65_536
+    assert settings.max_request_body_bytes == 21_037_056
+
+
+def test_environment_variables_override_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(SIZE_VARIABLE, "100")
+    monkeypatch.setenv(OVERHEAD_VARIABLE, "7")
+
+    settings = Settings()
+
+    assert settings.max_document_size_bytes == 100
+    assert settings.max_request_body_bytes == 107
+
+
+@pytest.mark.parametrize("variable", [SIZE_VARIABLE, OVERHEAD_VARIABLE])
+@pytest.mark.parametrize("value", ["0", "-1", "1.5", "20MB", ""])
+def test_invalid_environment_value_is_rejected(
+    monkeypatch: pytest.MonkeyPatch, variable: str, value: str
+) -> None:
+    monkeypatch.setenv(variable, value)
+
+    with pytest.raises(ValidationError):
+        Settings()
+
+
+@pytest.mark.parametrize(
+    "field", ["max_document_size_bytes", "multipart_overhead_bytes"]
+)
+@pytest.mark.parametrize("value", [0, -1])
+def test_non_positive_limit_is_rejected(field: str, value: int) -> None:
+    with pytest.raises(ValidationError):
+        Settings.model_validate({field: value})
+
+
+def test_settings_are_immutable() -> None:
+    settings = Settings()
+
+    with pytest.raises(ValidationError):
+        settings.max_document_size_bytes = 1
+
+
+def test_each_application_keeps_its_own_settings() -> None:
+    first = create_app(Settings(max_document_size_bytes=1))
+    second = create_app(Settings(max_document_size_bytes=2))
+
+    assert first is not second
+    assert first.state.settings.max_document_size_bytes == 1
+    assert second.state.settings.max_document_size_bytes == 2
+
+
+def test_invalid_configuration_stops_application_startup() -> None:
+    result = subprocess.run(
+        [sys.executable, "-c", "import app.main"],
+        cwd=PROJECT_ROOT,
+        env={**os.environ, SIZE_VARIABLE: "0"},
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert result.returncode != 0
+    assert "max_document_size_bytes" in result.stderr
+
+
+def test_env_example_lists_exactly_the_supported_variables() -> None:
+    lines = (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+    example = dict(line.split("=", 1) for line in lines if line.startswith("ALNAIR_"))
+
+    assert example == {
+        f"ALNAIR_{name.upper()}": str(field.default)
+        for name, field in Settings.model_fields.items()
+    }

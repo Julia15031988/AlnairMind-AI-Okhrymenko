@@ -9,7 +9,9 @@
 
 # --- Runtime: direct (must match requirements.txt) ---
 fastapi==0.142.2
+pydantic-settings==2.16.4
 python-multipart==0.0.32
+starlette==1.10.0
 uvicorn==0.54.0
 
 # --- Runtime: transitive ---
@@ -27,7 +29,6 @@ pydantic==2.14.4
 pydantic_core==2.50.5
 python-dotenv==1.2.4
 PyYAML==6.0.4
-starlette==1.10.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 uvloop==0.24.0; sys_platform != "win32"

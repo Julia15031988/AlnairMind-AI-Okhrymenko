@@ -1,0 +1,94 @@
+"""Helpers for building multipart requests and driving the app over ASGI."""
+
+import asyncio
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any
+
+from starlette.types import ASGIApp, Message
+
+BOUNDARY = "test-boundary"
+MULTIPART_CONTENT_TYPE = f"multipart/form-data; boundary={BOUNDARY}"
+PDF_MIME_TYPE = "application/pdf"
+UPLOAD_URL = "/documents/upload"
+
+PART_HEAD = (
+    f"--{BOUNDARY}\r\n"
+    'Content-Disposition: form-data; name="file"; filename="a.pdf"\r\n'
+    f"Content-Type: {PDF_MIME_TYPE}\r\n\r\n"
+).encode()
+PART_TAIL = f"\r\n--{BOUNDARY}--\r\n".encode()
+
+
+def multipart_body(size: int) -> bytes:
+    """Return a complete multipart body with one file of ``size`` bytes."""
+    return PART_HEAD + b"x" * size + PART_TAIL
+
+
+def body_message(chunk: bytes, *, more: bool) -> Message:
+    return {"type": "http.request", "body": chunk, "more_body": more}
+
+
+@dataclass
+class AsgiResult:
+    status: int | None
+    body: bytes
+    messages_read: int
+
+
+def call_upload(
+    app: ASGIApp,
+    messages: Iterable[Message],
+    *,
+    content_length: int | None = None,
+    cancel_when_idle: bool = False,
+) -> AsgiResult:
+    """Send raw ASGI messages to the upload endpoint.
+
+    Unlike an HTTP client, this lets ``Content-Length`` disagree with the body.
+    With ``cancel_when_idle`` the request task is cancelled once all messages
+    have been consumed, as happens when a server aborts a stalled request.
+    """
+    queue = list(messages)
+    headers = [(b"content-type", MULTIPART_CONTENT_TYPE.encode())]
+    if content_length is not None:
+        headers.append((b"content-length", str(content_length).encode()))
+    scope: dict[str, Any] = {
+        "type": "http",
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": UPLOAD_URL,
+        "raw_path": UPLOAD_URL.encode(),
+        "root_path": "",
+        "query_string": b"",
+        "headers": headers,
+    }
+    result = AsgiResult(status=None, body=b"", messages_read=0)
+
+    async def run() -> None:
+        idle = asyncio.Event()
+
+        async def receive() -> Message:
+            if not queue:
+                idle.set()
+                await asyncio.Event().wait()
+            result.messages_read += 1
+            return queue.pop(0)
+
+        async def send(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                result.status = message["status"]
+            elif message["type"] == "http.response.body":
+                result.body += message.get("body", b"")
+
+        request = asyncio.ensure_future(app(scope, receive, send))
+        if cancel_when_idle:
+            await asyncio.wait_for(idle.wait(), timeout=5)
+            request.cancel()
+            await asyncio.wait({request})
+        else:
+            await asyncio.wait_for(request, timeout=5)
+
+    asyncio.run(run())
+    return result

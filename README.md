@@ -3,8 +3,8 @@
 An AI-powered document intelligence platform, built incrementally as an
 independent AI engineering project.
 
-> **Status:** Phase 1 (project foundation). The application is an API skeleton.
-> No AI capabilities are implemented yet.
+> **Status:** Phase 2.1 (configuration and request protection). The application
+> is an API skeleton. No AI capabilities are implemented yet.
 
 ## Motivation
 
@@ -27,7 +27,7 @@ keeping its educational and research value.
 | ------ | ------------------- | -------------------------------------------------- |
 | GET    | `/`                 | Returns the application name and status            |
 | GET    | `/health`           | Returns `{"status": "ok"}`                         |
-| POST   | `/documents/upload` | Checks the declared MIME type and returns metadata |
+| POST   | `/documents/upload` | Checks declared MIME type and size; returns metadata |
 
 The upload endpoint accepts a multipart field named `file`:
 
@@ -35,6 +35,8 @@ The upload endpoint accepts a multipart field named `file`:
 | -------------------------------- | ---------------------------------- |
 | Declared type is PDF or DOCX     | `200` with `filename`, `content_type` |
 | Declared type is anything else   | `415`                              |
+| Document or request is too large | `413`                              |
+| Malformed multipart data         | `400` or `422`                     |
 | No file provided                 | `422`                              |
 
 ## Planned capabilities
@@ -57,6 +59,7 @@ None of the following is implemented yet:
 - Python 3.12
 - FastAPI, served by Uvicorn
 - python-multipart for file uploads
+- pydantic-settings for configuration
 - pytest and FastAPI `TestClient` (with httpx2) for tests
 - Ruff for linting and formatting
 
@@ -147,7 +150,81 @@ python -m uvicorn app.main:app --reload
 - API: <http://127.0.0.1:8000>
 - Swagger UI: <http://127.0.0.1:8000/docs>
 
-`--reload` is intended for development only.
+`--reload` is intended for development only. Keep the default `127.0.0.1` host:
+the application must not be exposed to other machines yet.
+
+## Configuration
+
+| Variable                           | Default    | Meaning                          |
+| ---------------------------------- | ---------- | -------------------------------- |
+| `ALNAIR_MAX_DOCUMENT_SIZE_BYTES`   | `20971520` | Largest accepted file (20 MiB)   |
+| `ALNAIR_MULTIPART_OVERHEAD_BYTES`  | `65536`    | Extra allowance for the request  |
+
+Both must be positive integers; otherwise the application fails to start.
+Changes need a restart. Misspelled variable names are silently ignored.
+
+The application does not read `.env` files itself. To use one, copy
+`.env.example` to `.env` and start the server with `--env-file .env`.
+
+In code, `create_app(Settings(...))` from `app.main` and `app.config` builds an
+independently configured application.
+
+## Upload size limits
+
+There are two limits:
+
+| Limit         | Value                     | Applies to                | Checked |
+| ------------- | ------------------------- | ------------------------- | ------- |
+| Request body  | document size + overhead  | Whole body, all framing   | Before and during multipart parsing, by Starlette's `RequestBodyLimitMiddleware` |
+| Document size | `MAX_DOCUMENT_SIZE_BYTES` | The uploaded file's bytes | After parsing, by the upload endpoint |
+
+A file exactly at the document limit is accepted; one byte more is rejected. If
+the overhead allowance is smaller than the multipart framing of a request (for
+example because of a very long filename), a file near the limit is rejected.
+
+### HTTP 413 responses
+
+Clients should rely on the status code. The body has one of two formats:
+
+| Situation                                           | Body |
+| --------------------------------------------------- | ---- |
+| `Content-Length` declares more than the body limit  | Plain text `Content Too Large` |
+| Body exceeds the limit while being received         | `{"detail": "Content Too Large"}` |
+| Body fits, but the file exceeds the document limit  | `{"detail": "The document exceeds the maximum allowed size."}` |
+
+The difference between plain text and JSON comes from Starlette and is accepted
+for now.
+
+The middleware covers **every route**:
+
+- A declared `Content-Length` over the limit is rejected on any path.
+- Received bytes are counted only when a route reads the body. A streamed body
+  sent to `/health` is not counted.
+
+The limit counts bytes actually received, so a missing or understated
+`Content-Length` does not bypass it. Uvicorn frames a request by its
+`Content-Length`, so an understated value truncates the upload, which is then
+rejected with `400` or `422`.
+
+A client that is still sending when the server answers `413` may see a connection
+error instead of the response.
+
+### Temporary files
+
+Multipart parsing writes files larger than 1 MiB to the system temporary
+directory. A rejected request can therefore create a temporary file before the
+limit is reached; the file never grows beyond the request-body limit.
+
+Tests confirm that these files are closed and removed after accepted, oversized,
+malformed, disconnected and cancelled requests.
+
+Known limitations:
+
+- If a body ends in the middle of a file part, the parser does not close that
+  file explicitly. CPython releases it when the parser is discarded.
+- A body whose file part is complete but which lacks the final boundary is
+  accepted.
+- If the process is killed, operating-system cleanup is all there is.
 
 ## Testing
 
@@ -180,12 +257,15 @@ secrets and deploys nothing.
 
 - **File content is not validated.** Only the MIME type declared by the client is
   checked. Any bytes labelled as PDF or DOCX are accepted.
-- **No upload size limit.** The request body is received in full before the
-  endpoint runs.
+- **Size limits apply per request only.** Concurrent uploads can together use a
+  large amount of disk and memory, and slow clients can hold connections open.
+  There are no request timeouts or concurrency limits in the application.
 - **Filenames are returned unsanitized**, exactly as supplied, including empty
   names and path-like values. They must not be used as filesystem paths.
 - **Files are not stored or parsed.**
-- **No authentication, authorization or rate limiting.**
+- **No authentication, authorization, storage quotas or rate limiting.**
+  Authentication and quotas are planned for Phase 4. Until then, run the
+  application locally only.
 - `/health` only shows that the process responds; there are no dependencies to
   check yet.
 - Dependency versions are constrained but not hash-locked
