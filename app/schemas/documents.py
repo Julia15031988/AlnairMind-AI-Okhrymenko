@@ -6,9 +6,9 @@ from pydantic import UUID4, AwareDatetime, BaseModel, ConfigDict, Field, field_v
 
 
 class DocumentMetadata(BaseModel):
-    """Description of one successfully validated upload.
+    """Description of one successfully validated and stored upload.
 
-    Nothing is stored, so ``document_id`` cannot be used to retrieve a document.
+    The same model is persisted as ``metadata.json`` next to the document.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")

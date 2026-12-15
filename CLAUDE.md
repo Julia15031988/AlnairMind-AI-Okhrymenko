@@ -18,6 +18,8 @@ app/
   validation/          upload rules and error codes (no HTTP imports);
                        common.py, pdf.py, docx.py
   concurrency.py       bounded worker threads that finish before cancellation
+  storage/             DocumentStorage protocol (base.py) and LocalDocumentStorage
+                       (local.py): staged, atomically published documents
   schemas/documents.py DocumentMetadata response model
   services/documents.py document identity, SHA-256 and metadata (synchronous)
   errors.py            error schema and error code to HTTP status mapping
@@ -26,7 +28,8 @@ tests/                 pytest API tests using FastAPI TestClient
 docs/ROADMAP.md        Proposed phases and acceptance criteria
 ```
 
-There is no storage, text extraction, database or AI code yet. Do not describe planned
+Documents are stored on the local filesystem (Phase 2.4). There is no retrieval,
+text extraction, database or AI code yet. Do not describe planned
 capabilities as implemented.
 
 ## Commands
@@ -72,6 +75,22 @@ passed.
 - `document_id` is a server-generated UUID4; never derive it from the filename or
   content. Create identity only after validation succeeds.
 - `sha256` covers the original uploaded bytes; `created_at` is UTC.
+
+## Document storage
+
+- Storage code lives in `app/storage/` and must not import FastAPI. Paths come
+  only from the server-generated UUID and fixed names, never from a filename.
+- Call storage only through `run_to_completion_in_thread` with
+  `app.state.storage_limiter`; never on the event loop.
+- Publish with `os.rename` of a complete staging directory; never write into the
+  final directory, never use `os.replace` or check-then-rename.
+- Rollback and recovery must never follow links and never touch committed
+  documents. Storage failures are `StorageError`: HTTP 503 `storage_unavailable`,
+  no paths or OS error text in responses.
+- Tests get an isolated `ALNAIR_STORAGE_ROOT` from `tests/conftest.py`; never
+  use the module-level `app` in tests (it reads settings at import).
+- Supported model: one process per storage root; no deduplication, retrieval or
+  public deletion yet.
 
 ## Error handling
 

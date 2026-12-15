@@ -1,6 +1,8 @@
 """Application configuration loaded from environment variables."""
 
-from pydantic import Field
+from pathlib import Path
+
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -34,6 +36,21 @@ class Settings(BaseSettings):
 
     max_docx_xml_part_bytes: int = Field(default=20 * 1024 * 1024, gt=0)
     """Largest accepted size of one XML part after decompression."""
+
+    storage_root: Path = Path("data/documents")
+    """Directory for stored documents. A relative path is resolved against the
+    working directory of the server process when storage starts."""
+
+    staging_max_age_seconds: int = Field(default=24 * 60 * 60, gt=0)
+    """Unfinished writes untouched for this long are removed at startup."""
+
+    @field_validator("storage_root")
+    @classmethod
+    def _require_storage_root(cls, value: Path) -> Path:
+        # Path("") is ".", which would put documents into the working directory.
+        if str(value) in {"", "."} or "\x00" in str(value):
+            raise ValueError("storage_root must name a dedicated directory")
+        return value
 
     @property
     def max_request_body_bytes(self) -> int:

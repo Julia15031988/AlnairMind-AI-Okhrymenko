@@ -27,7 +27,7 @@ keeping its educational and research value.
 | ------ | ------------------- | -------------------------------------------------- |
 | GET    | `/`                 | Returns the application name and status            |
 | GET    | `/health`           | Returns `{"status": "ok"}`                         |
-| POST   | `/documents/upload` | Validates a PDF or DOCX; returns its metadata      |
+| POST   | `/documents/upload` | Validates and stores a PDF or DOCX; returns metadata |
 
 ## Upload validation
 
@@ -240,8 +240,10 @@ Three responses come from the framework and have no `code`:
 | `sha256` | 64 lowercase hex characters | Digest of the uploaded bytes, unchanged |
 | `created_at` | UTC date and time (`Z`) | Server clock when the upload was accepted |
 
-- **Nothing is stored.** A successful response does not mean that the document
-  was saved or can be retrieved. The identifier is not registered anywhere.
+- **A `200` response means the document is stored.** The original bytes and
+  `metadata.json` have been committed to local storage (see
+  [Document storage](#document-storage)). There is still no endpoint to retrieve
+  them, and the identifier is not registered in a database.
 - **Duplicates are accepted.** Identical files get the same `sha256` and
   different `document_id` values. There is no deduplication.
 - **Identity is independent** of the filename and the content.
@@ -251,13 +253,127 @@ Three responses come from the framework and have no `code`:
 - `created_at` depends on the server clock and is not guaranteed to increase
   between requests.
 - The file is read in 64 KiB chunks. Identity and hash are produced only after
-  validation succeeds; if either step fails, the response is `500`.
+  validation succeeds; if either step fails, the response is `500`. If storing
+fails, the response is `503` with code `storage_unavailable`.
+
+## Document storage
+
+Implemented in Phase 2.4. Local filesystem only; no S3, MinIO or database.
+
+**Structure.** `app/storage/base.py` defines the `DocumentStorage` protocol
+(`initialize`, `save`, `delete`, `recover_abandoned_staging`) and its errors.
+`app/storage/local.py` implements it as `LocalDocumentStorage`. Neither imports
+FastAPI. The router calls `save` after validation, identity and hashing have
+succeeded, so invalid documents never reach storage. `delete` is an internal
+operation; there is no deletion endpoint.
+
+**Layout** under `ALNAIR_STORAGE_ROOT` (default `data/documents`, ignored by Git):
+
+```text
+data/documents/
+  .staging/<32 hex>.staging/     unfinished writes
+  <document uuid>/
+    content.pdf | content.docx   the uploaded bytes, unmodified
+    metadata.json                the API metadata, UTF-8 JSON
+```
+
+The directory is named by the server-generated `document_id`, the content file
+by the validated format. The client filename appears only inside
+`metadata.json` (Unicode is preserved) and never in a path. API responses never
+contain storage paths.
+
+**Configuration.**
+
+- `ALNAIR_STORAGE_ROOT`: a relative path is resolved once, against the working
+  directory of the server process, when storage starts. The default is
+  relative and below `data/`, so a developer who starts the server from the
+  project directory stores documents inside the project, away from any served
+  directory and ignored by Git. An empty value or `.` is rejected. Production
+  use should set an absolute path.
+- `ALNAIR_STAGING_MAX_AGE_SECONDS` (default 86400, one day): see recovery.
+
+Creating the application touches no files. At server start (the FastAPI
+lifespan) the root and `.staging` are created and a write probe runs; if that
+fails, the server refuses to start. Abandoned staging directories are then
+recovered. Importing the module never deletes anything.
+
+**Atomic publication.** `save` runs these steps in one worker thread:
+
+1. Create a unique directory in `.staging` (same filesystem as the final
+   location, which is required for an atomic rename).
+2. Copy the upload in 64 KiB chunks (no full copy in memory), counting bytes and
+   recomputing SHA-256. A mismatch with the already computed size or digest
+   aborts the save (`StorageIntegrityError`).
+3. Write `metadata.json`.
+4. `fsync` both files, then the staging directory (POSIX), then close them.
+5. Publish with `os.rename(staging, <uuid>)`.
+6. `fsync` the root (POSIX) so that the new entry is durable.
+
+The committed directory is therefore either absent or complete. The upload
+stream is rewound for the copy and its position is restored afterwards.
+
+**Collision protection.** The check and the move are one operation in the
+kernel, not an existence check followed by `os.replace`. On Windows,
+`os.rename` fails if the destination exists. On Linux, `rename(2)` of a
+directory fails if the destination is a non-empty directory; it could replace an
+*empty* directory, but a committed document is never empty because it is
+published complete. A collision raises `DocumentAlreadyStoredError`, leaves the
+existing document untouched and, because identifiers are random UUIDs, is
+reported as `503`. Of several concurrent saves of the same identifier exactly
+one succeeds (tested). Repeated uploads of the same content get different UUIDs
+and are stored separately.
+
+**Atomic visibility is not crash durability.** After a power loss or kernel
+crash, a document that was acknowledged is expected to survive on Linux because
+files and directories are synchronized, but this depends on the filesystem and
+hardware honouring `fsync`. Windows has no directory `fsync` in Python, so the
+rename itself may be lost after a crash while file contents were flushed; the
+result is an absent document, not a partial one. A crash before the rename
+leaves a staging directory, which recovery removes. A failure to synchronize the
+root *after* publication is logged and does not turn the success into an error.
+
+**Failure handling.** Any `OSError` (disk full, permissions, I/O) becomes
+`StorageError`, answered with HTTP `503`, code `storage_unavailable`, and a
+fixed message with no path or exception text. The staging directory is removed;
+if that fails too, it is left for recovery. A committed document is never
+deleted by a rollback. Unexpected programming errors still produce `500`.
+
+**Staging recovery.** At startup, a directory in `.staging` is removed only if
+its name matches `<32 hex>.staging`, it is a plain directory (not a symlink or
+junction), it is not an active write of this process, and neither it nor its
+direct children were modified within `ALNAIR_STAGING_MAX_AGE_SECONDS`. Removal
+never follows links. It is idempotent; failures are counted and logged without
+paths or exception text. Committed documents are never examined. There is no
+background scheduler.
+
+**Supported process model.** One application process per storage root. Active
+writes are known only in memory of the process that owns them. A second process
+started on the same root is protected from deleting live writes only by the age
+threshold, so run multiple workers or hosts against one root only after a
+locking design exists. Requests are bounded by a separate storage limiter
+(4 concurrent saves) so that slow disks cannot occupy the parser slots.
+
+**Cancellation.** The storage work runs through `run_to_completion_in_thread`.
+Cancelling a request that still waits for a slot never starts a save. Once the
+worker thread has started, cancelling the request does not stop it: it commits
+or rolls back completely and only then is the cancellation delivered. A client
+that disconnects, or a request that times out, can therefore leave a committed
+document for which it never received the response. The identifier is only in
+that lost response and in the storage directory. Cancellation never leaves a
+partial document.
+
+**Symlinks, junctions and reparse points.** The root and `.staging` must be
+plain directories; startup and every save check this without following links,
+and cleanup deletes links themselves, never their targets. This cannot protect
+against someone who can already write inside the storage root or replace its
+parent directories: the storage root must be controlled by the application
+account only.
 
 ## Planned capabilities
 
 None of the following is implemented yet:
 
-- Secure document storage and retrieval
+- Document retrieval (storage itself is implemented)
 - PDF and DOCX parsing and text extraction
 - Persisting and managing document metadata
 - Text preprocessing and chunking
@@ -381,8 +497,11 @@ the application must not be exposed to other machines yet.
 | `ALNAIR_MAX_DOCX_UNCOMPRESSED_BYTES` | `104857600` | Total size after decompression |
 | `ALNAIR_MAX_DOCX_COMPRESSION_RATIO`  | `100`       | Ratio for entries over 1 MiB   |
 | `ALNAIR_MAX_DOCX_XML_PART_BYTES`     | `20971520`  | Largest XML part               |
+| `ALNAIR_STORAGE_ROOT`                | `data/documents` | Document storage directory |
+| `ALNAIR_STAGING_MAX_AGE_SECONDS`     | `86400`     | Age after which unfinished writes are removed |
 
-All must be positive integers; otherwise the application fails to start.
+The limits must be positive integers, and the storage root a non-empty path
+other than `.`; otherwise the application fails to start.
 Changes need a restart. Misspelled variable names are silently ignored.
 
 The application does not read `.env` files itself. To use one, copy
@@ -487,7 +606,12 @@ secrets and deploys nothing.
   There are no request timeouts or concurrency limits in the application.
 - **Filenames are untrusted metadata.** They are validated but remain
   client-supplied and must not be used as filesystem paths.
-- **Files and metadata are not stored**, and no text is extracted.
+- **Storage is local and not suitable for public multi-user deployment.**
+  There is no authentication, quota, encryption at rest, malware scanning,
+  retention policy, retrieval or public deletion, and no coordination between
+  several processes. A full disk or a missing storage root yields `503`.
+  Uploaded files are written to disk in full before the response is sent.
+- No text is extracted.
 - **No authentication, authorization, storage quotas or rate limiting.**
   Authentication and quotas are planned for Phase 4. Until then, run the
   application locally only.

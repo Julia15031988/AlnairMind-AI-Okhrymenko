@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from app.storage.base import StorageError
 from app.validation.errors import DocumentValidationError, ErrorCode
 
 STATUS_BY_CODE = {
@@ -20,6 +21,7 @@ STATUS_BY_CODE = {
     ErrorCode.PDF_PAGE_LIMIT_EXCEEDED: status.HTTP_422_UNPROCESSABLE_CONTENT,
     ErrorCode.UNSAFE_ARCHIVE: status.HTTP_422_UNPROCESSABLE_CONTENT,
     ErrorCode.ARCHIVE_LIMIT_EXCEEDED: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ErrorCode.STORAGE_UNAVAILABLE: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
 
@@ -47,7 +49,20 @@ async def _handle_document_validation_error(
     )
 
 
+async def _handle_storage_error(request: Request, error: Exception) -> JSONResponse:
+    # The cause (paths, OS messages) stays server-side and is never returned.
+    body = ErrorResponse(
+        detail="Document storage is temporarily unavailable.",
+        code=ErrorCode.STORAGE_UNAVAILABLE,
+    )
+    return JSONResponse(
+        status_code=STATUS_BY_CODE[ErrorCode.STORAGE_UNAVAILABLE],
+        content=body.model_dump(mode="json"),
+    )
+
+
 def register_error_handlers(application: FastAPI) -> None:
     application.add_exception_handler(
         DocumentValidationError, _handle_document_validation_error
     )
+    application.add_exception_handler(StorageError, _handle_storage_error)

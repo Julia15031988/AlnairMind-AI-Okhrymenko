@@ -17,7 +17,8 @@ OVERHEAD_VARIABLE = "ALNAIR_MULTIPART_OVERHEAD_BYTES"
 PAGES_VARIABLE = "ALNAIR_MAX_PDF_PAGES"
 
 
-def test_default_settings() -> None:
+def test_default_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ALNAIR_STORAGE_ROOT")
     settings = Settings()
 
     assert settings.max_document_size_bytes == 20_971_520
@@ -28,6 +29,8 @@ def test_default_settings() -> None:
     assert settings.max_docx_uncompressed_bytes == 104_857_600
     assert settings.max_docx_compression_ratio == 100
     assert settings.max_docx_xml_part_bytes == 20_971_520
+    assert settings.storage_root == Path("data/documents")
+    assert settings.staging_max_age_seconds == 86_400
 
 
 def test_environment_variables_override_defaults(
@@ -108,7 +111,11 @@ def test_env_example_lists_exactly_the_supported_variables() -> None:
     example = dict(line.split("=", 1) for line in lines if line.startswith("ALNAIR_"))
 
     assert example == {
-        f"ALNAIR_{name.upper()}": str(field.default)
+        f"ALNAIR_{name.upper()}": (
+            field.default.as_posix()
+            if isinstance(field.default, Path)
+            else str(field.default)
+        )
         for name, field in Settings.model_fields.items()
     }
 
@@ -132,3 +139,36 @@ def test_docx_limit_is_read_from_the_environment(
     monkeypatch.setenv(variable, "0")
     with pytest.raises(ValidationError):
         Settings()
+
+
+@pytest.mark.parametrize("value", ["", "."])
+def test_storage_root_must_name_a_dedicated_directory(value: str) -> None:
+    with pytest.raises(ValidationError):
+        Settings(storage_root=Path(value))
+
+
+def test_storage_root_is_read_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("ALNAIR_STORAGE_ROOT", str(tmp_path / "docs"))
+    monkeypatch.setenv("ALNAIR_STAGING_MAX_AGE_SECONDS", "5")
+
+    settings = Settings()
+
+    assert settings.storage_root == tmp_path / "docs"
+    assert settings.staging_max_age_seconds == 5
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "1.5", "x"])
+def test_invalid_staging_age_is_rejected(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("ALNAIR_STAGING_MAX_AGE_SECONDS", value)
+    with pytest.raises(ValidationError):
+        Settings()
+
+
+def test_creating_the_application_touches_no_files(tmp_path: Path) -> None:
+    root = tmp_path / "never-created"
+    create_app(Settings(storage_root=root))
+    assert not root.exists()

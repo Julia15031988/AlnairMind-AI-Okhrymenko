@@ -46,7 +46,7 @@ format checks, and updated documentation.
   - 2.2.3 DOCX structural validation (implemented).
   - 2.2.4 Validation integration and security review (implemented).
   - 2.3 Document identity and metadata (implemented).
-  - 2.4 Storage service.
+  - 2.4 Storage service (implemented, uncommitted at the time of writing).
   - 2.5 Integration and security testing.
 - **Approved decisions:**
   - API contract changes are introduced by the subphase that needs them.
@@ -55,6 +55,11 @@ format checks, and updated documentation.
     isolation and resource limits are required before public exposure.
   - Duplicates are allowed; each successful upload gets a new UUID.
   - Metadata is kept in `metadata.json` until Phase 4.
+  - Phase 2.4 storage: `DocumentStorage` protocol with a local implementation;
+    staging directory plus `os.rename` publication; one process per storage
+    root; recovery of abandoned staging at startup; storage failure is `503`
+    `storage_unavailable`. Retrieval, deletion endpoints, deduplication and
+    cloud storage are not part of it.
   - Reject PDF files with bytes before the PDF signature.
   - Reject DOCX macros. External hyperlinks are allowed as metadata, and
     external resources are never retrieved automatically.

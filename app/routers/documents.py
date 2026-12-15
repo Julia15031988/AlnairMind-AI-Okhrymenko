@@ -40,6 +40,10 @@ UPLOAD_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
         "model": ErrorResponse | RequestValidationResponse,
         "description": "Rejected upload, or a missing or non-file field.",
     },
+    status.HTTP_503_SERVICE_UNAVAILABLE: {
+        "model": ErrorResponse,
+        "description": "The document could not be stored (storage_unavailable).",
+    },
 }
 
 
@@ -55,7 +59,7 @@ async def upload_document(
     file: Annotated[UploadFile, File()],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> DocumentMetadata:
-    """Accept a PDF or DOCX upload and return its metadata.
+    """Accept a PDF or DOCX upload, store it and return its metadata.
 
     The filename, extension, declared MIME type, size and form shape are
     checked, then the structure of the PDF or DOCX file. A successful response
@@ -64,9 +68,12 @@ async def upload_document(
     The size of the whole request body is limited earlier by middleware.
 
     Each accepted upload gets a new ``document_id``, also when the content was
-    uploaded before. Nothing is persisted, so the document cannot be retrieved
-    later. The returned filename is client-supplied metadata and must never be
-    used to build a filesystem path.
+    uploaded before. A 200 response means the document and its metadata have
+    been committed to local storage; there is no endpoint to retrieve them yet.
+    If the client disconnects after the commit, the document stays stored. A
+    storage failure returns 503 ``storage_unavailable`` and stores nothing.
+    The returned filename is client-supplied metadata and must never be used to
+    build a filesystem path.
     """
     # FastAPI has already parsed the form; this returns the cached result.
     form = await request.form()
@@ -93,8 +100,8 @@ async def upload_document(
             ),
         ),
     }
-    # One thread and one limiter slot for validation, then identity and hash.
-    return await run_to_completion_in_thread(
+    # One thread and one parser slot for validation, then identity and hash.
+    metadata = await run_to_completion_in_thread(
         partial(
             process_document,
             file.file,
@@ -104,3 +111,10 @@ async def upload_document(
         ),
         request.app.state.parser_limiter,
     )
+    # Only a validated document reaches storage. Once the storage thread has
+    # started, it finishes (commit or rollback) before a cancellation is delivered.
+    await run_to_completion_in_thread(
+        partial(request.app.state.storage.save, metadata, file.file),
+        request.app.state.storage_limiter,
+    )
+    return metadata
