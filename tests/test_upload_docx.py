@@ -2,7 +2,7 @@
 
 import asyncio
 import threading
-from typing import BinaryIO
+from typing import Any, BinaryIO
 
 import pytest
 from fastapi import FastAPI
@@ -14,12 +14,19 @@ from app.routers import documents as documents_router
 from app.validation.common import DOCX_MIME_TYPE, PDF_MIME_TYPE
 from app.validation.docx import DocxLimits
 from tests.factories import make_docx, make_ole, make_pdf
-from tests.helpers import UPLOAD_URL, body_message, call_upload, raw_body, raw_part
+from tests.helpers import (
+    UPLOAD_URL,
+    assert_accepted,
+    body_message,
+    call_upload,
+    raw_body,
+    raw_part,
+)
 
 
 def upload(
     client: TestClient, content: bytes, filename: str = "a.docx"
-) -> tuple[int, dict[str, str]]:
+) -> tuple[int, dict[str, Any]]:
     response = client.post(
         UPLOAD_URL, files={"file": (filename, content, DOCX_MIME_TYPE)}
     )
@@ -27,9 +34,11 @@ def upload(
 
 
 def test_valid_docx_keeps_the_success_response(client: TestClient) -> None:
-    result = upload(client, make_docx())
+    content = make_docx()
+    result = upload(client, content)
 
-    assert result == (200, {"filename": "a.docx", "content_type": DOCX_MIME_TYPE})
+    assert result[0] == 200
+    assert_accepted(result[1], "a.docx", DOCX_MIME_TYPE, content)
 
 
 @pytest.mark.parametrize(

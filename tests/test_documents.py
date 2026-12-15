@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.factories import make_docx, make_pdf
+from tests.helpers import assert_accepted
 
 UPLOAD_URL = "/documents/upload"
 PDF_MIME_TYPE = "application/pdf"
@@ -34,7 +35,7 @@ def test_upload_with_allowed_mime_type_returns_metadata(
     )
 
     assert response.status_code == 200
-    assert response.json() == {"filename": filename, "content_type": content_type}
+    assert_accepted(response.json(), filename, content_type, content)
 
 
 @pytest.mark.parametrize(

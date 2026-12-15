@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends, File, Request, UploadFile, status
 from app.concurrency import run_to_completion_in_thread
 from app.config import Settings
 from app.errors import ErrorResponse, RequestValidationResponse
+from app.schemas.documents import DocumentMetadata
+from app.services.documents import process_document
 from app.validation.common import (
     DOCX_MIME_TYPE,
     PDF_MIME_TYPE,
@@ -52,8 +54,8 @@ async def upload_document(
     request: Request,
     file: Annotated[UploadFile, File()],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> dict[str, str]:
-    """Accept a PDF or DOCX upload and return its basic metadata.
+) -> DocumentMetadata:
+    """Accept a PDF or DOCX upload and return its metadata.
 
     The filename, extension, declared MIME type, size and form shape are
     checked, then the structure of the PDF or DOCX file. A successful response
@@ -61,8 +63,10 @@ async def upload_document(
 
     The size of the whole request body is limited earlier by middleware.
 
-    The file is not persisted. The returned filename is client-supplied
-    metadata and must never be used to build a filesystem path.
+    Each accepted upload gets a new ``document_id``, also when the content was
+    uploaded before. Nothing is persisted, so the document cannot be retrieved
+    later. The returned filename is client-supplied metadata and must never be
+    used to build a filesystem path.
     """
     # FastAPI has already parsed the form; this returns the cached result.
     form = await request.form()
@@ -89,11 +93,14 @@ async def upload_document(
             ),
         ),
     }
-    await run_to_completion_in_thread(
-        validators[document.content_type], request.app.state.parser_limiter
+    # One thread and one limiter slot for validation, then identity and hash.
+    return await run_to_completion_in_thread(
+        partial(
+            process_document,
+            file.file,
+            validate=validators[document.content_type],
+            filename=document.filename,
+            content_type=document.content_type,
+        ),
+        request.app.state.parser_limiter,
     )
-
-    return {
-        "filename": document.filename,
-        "content_type": document.content_type,
-    }

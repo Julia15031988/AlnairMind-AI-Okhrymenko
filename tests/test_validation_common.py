@@ -5,7 +5,7 @@ import pytest
 from app.validation.common import (
     DOCX_MIME_TYPE,
     PDF_MIME_TYPE,
-    DocumentMetadata,
+    ValidatedUpload,
     validate_document,
     validate_form_fields,
 )
@@ -19,7 +19,7 @@ def validate(
     content_type: str | None = PDF_MIME_TYPE,
     size: int | None = 10,
     content_disposition: str = 'form-data; name="file"; filename="a.pdf"',
-) -> DocumentMetadata:
+) -> ValidatedUpload:
     return validate_document(
         filename=filename,
         content_disposition=content_disposition,
@@ -57,7 +57,7 @@ def rejection_code(**kwargs: object) -> ErrorCode:
 def test_valid_metadata_is_returned_unchanged(filename: str, content_type: str) -> None:
     result = validate(filename, content_type)
 
-    assert result == DocumentMetadata(filename, content_type, 10)
+    assert result == ValidatedUpload(filename, content_type, 10)
 
 
 @pytest.mark.parametrize(

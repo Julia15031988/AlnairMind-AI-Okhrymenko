@@ -25,7 +25,7 @@ _UNSUPPORTED_DETAIL = "Only PDF and DOCX files are allowed."
 
 
 @dataclass(frozen=True)
-class DocumentMetadata:
+class ValidatedUpload:
     """Metadata of an upload that passed the common checks."""
 
     filename: str
@@ -50,7 +50,7 @@ def validate_document(
     content_type: str | None,
     size: int | None,
     max_size: int,
-) -> DocumentMetadata:
+) -> ValidatedUpload:
     """Run the common checks and return the accepted metadata.
 
     ``content_disposition`` is the raw header of the file part. The multipart
@@ -69,7 +69,7 @@ def validate_document(
     if size == 0:
         raise DocumentValidationError(ErrorCode.EMPTY_FILE, "The file is empty.")
 
-    return DocumentMetadata(filename=name, content_type=mime_type, size=size)
+    return ValidatedUpload(filename=name, content_type=mime_type, size=size)
 
 
 def _invalid_filename(detail: str) -> DocumentValidationError:

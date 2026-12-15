@@ -7,9 +7,9 @@ from collections.abc import Callable
 import anyio
 
 
-async def run_to_completion_in_thread(
-    function: Callable[[], None], limiter: anyio.CapacityLimiter
-) -> None:
+async def run_to_completion_in_thread[T](
+    function: Callable[[], T], limiter: anyio.CapacityLimiter
+) -> T:
     """Run ``function`` in a worker thread, at most ``limiter`` at a time.
 
     A request cancelled while queued never starts the work. Once the thread has
@@ -23,7 +23,7 @@ async def run_to_completion_in_thread(
     async with limiter:
         work = asyncio.ensure_future(anyio.to_thread.run_sync(function))
         try:
-            await asyncio.shield(work)
+            return await asyncio.shield(work)
         except asyncio.CancelledError:
             # The scope stops AnyIO from cancelling again on every iteration.
             with anyio.CancelScope(shield=True):

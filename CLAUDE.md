@@ -18,13 +18,15 @@ app/
   validation/          upload rules and error codes (no HTTP imports);
                        common.py, pdf.py, docx.py
   concurrency.py       bounded worker threads that finish before cancellation
+  schemas/documents.py DocumentMetadata response model
+  services/documents.py document identity, SHA-256 and metadata (synchronous)
   errors.py            error schema and error code to HTTP status mapping
 tests/                 pytest API tests using FastAPI TestClient
 .github/workflows/     CI: pip check, Ruff, pytest (no deployment)
 docs/ROADMAP.md        Proposed phases and acceptance criteria
 ```
 
-There is no storage, parsing, database or AI code yet. Do not describe planned
+There is no storage, text extraction, database or AI code yet. Do not describe planned
 capabilities as implemented.
 
 ## Commands
@@ -63,6 +65,12 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
   `.env.example` and `README.md` at the same time.
 - Read settings from `app.state.settings`; do not create global settings objects.
 - Tests use `create_app(Settings(...))` with small limits.
+
+## Document identity
+
+- `document_id` is a server-generated UUID4; never derive it from the filename or
+  content. Create identity only after validation succeeds.
+- `sha256` covers the original uploaded bytes; `created_at` is UTC.
 
 ## Error handling
 

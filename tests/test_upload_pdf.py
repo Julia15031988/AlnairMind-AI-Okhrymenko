@@ -2,7 +2,7 @@
 
 import asyncio
 import threading
-from typing import BinaryIO
+from typing import Any, BinaryIO
 
 import pytest
 from fastapi import FastAPI
@@ -13,7 +13,13 @@ from app.main import PARSER_CONCURRENCY, create_app
 from app.routers import documents as documents_router
 from app.validation.common import DOCX_MIME_TYPE, PDF_MIME_TYPE
 from tests.factories import make_docx, make_encrypted_pdf, make_pdf
-from tests.helpers import UPLOAD_URL, body_message, call_upload, multipart_file
+from tests.helpers import (
+    UPLOAD_URL,
+    assert_accepted,
+    body_message,
+    call_upload,
+    multipart_file,
+)
 
 
 def upload(
@@ -21,7 +27,7 @@ def upload(
     content: bytes,
     filename: str = "a.pdf",
     content_type: str = PDF_MIME_TYPE,
-) -> tuple[int, dict[str, str]]:
+) -> tuple[int, dict[str, Any]]:
     response = client.post(
         UPLOAD_URL, files={"file": (filename, content, content_type)}
     )
@@ -30,9 +36,11 @@ def upload(
 
 @pytest.mark.parametrize("pages", [1, 5])
 def test_valid_pdf_keeps_the_success_response(client: TestClient, pages: int) -> None:
-    result = upload(client, make_pdf(pages))
+    content = make_pdf(pages)
+    result = upload(client, content)
 
-    assert result == (200, {"filename": "a.pdf", "content_type": PDF_MIME_TYPE})
+    assert result[0] == 200
+    assert_accepted(result[1], "a.pdf", PDF_MIME_TYPE, content)
 
 
 @pytest.mark.parametrize(

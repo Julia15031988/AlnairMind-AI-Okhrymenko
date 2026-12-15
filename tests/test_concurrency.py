@@ -115,3 +115,12 @@ def test_errors_from_the_thread(cancel: bool) -> None:
             await task
 
     asyncio.run(scenario(fail))
+
+
+def test_result_of_the_function_is_returned() -> None:
+    async def run() -> str:
+        return await run_to_completion_in_thread(
+            lambda: "value", anyio.CapacityLimiter(1)
+        )
+
+    assert asyncio.run(run()) == "value"

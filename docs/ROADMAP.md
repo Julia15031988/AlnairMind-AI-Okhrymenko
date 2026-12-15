@@ -45,7 +45,7 @@ format checks, and updated documentation.
   - 2.2.2 PDF structural validation (implemented).
   - 2.2.3 DOCX structural validation (implemented).
   - 2.2.4 Validation integration and security review (implemented).
-  - 2.3 Document identity.
+  - 2.3 Document identity and metadata (implemented).
   - 2.4 Storage service (add a Windows CI job first).
   - 2.5 Integration and security testing.
 - **Approved decisions:**

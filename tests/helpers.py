@@ -1,10 +1,13 @@
 """Helpers for building multipart requests and driving the app over ASGI."""
 
 import asyncio
+import hashlib
 import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
+from uuid import UUID
 
 from starlette.types import ASGIApp, Message
 
@@ -21,6 +24,26 @@ PART_HEAD = (
     f"Content-Type: {PDF_MIME_TYPE}\r\n\r\n"
 ).encode()
 PART_TAIL = f"\r\n--{BOUNDARY}--\r\n".encode()
+
+
+def assert_accepted(
+    body: dict[str, Any], filename: str, content_type: str, content: bytes
+) -> None:
+    """Check the whole success response for one uploaded file."""
+    assert set(body) == {
+        "document_id",
+        "filename",
+        "content_type",
+        "size_bytes",
+        "sha256",
+        "created_at",
+    }
+    assert body["filename"] == filename
+    assert body["content_type"] == content_type
+    assert body["size_bytes"] == len(content)
+    assert body["sha256"] == hashlib.sha256(content).hexdigest()
+    assert UUID(body["document_id"]).version == 4
+    assert datetime.fromisoformat(body["created_at"]).utcoffset() == timedelta(0)
 
 
 def raw_part(

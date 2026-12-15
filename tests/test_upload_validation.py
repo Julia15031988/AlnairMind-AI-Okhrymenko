@@ -8,6 +8,7 @@ from tests.factories import make_docx, make_pdf
 from tests.helpers import (
     MULTIPART_CONTENT_TYPE,
     UPLOAD_URL,
+    assert_accepted,
     raw_body,
     raw_part,
 )
@@ -43,7 +44,7 @@ def test_unicode_and_uppercase_names_are_accepted(
     )
 
     assert response.status_code == 200
-    assert response.json() == {"filename": filename, "content_type": content_type}
+    assert_accepted(response.json(), filename, content_type, content)
 
 
 @pytest.mark.parametrize(
