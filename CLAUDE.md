@@ -51,8 +51,9 @@ Windows, PowerShell, Python 3.12, virtual environment in `.venv`.
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-CI runs these checks on Python 3.12 (Ubuntu) for pushes and pull requests
-targeting `main` and `develop`. A local pass does not mean that CI passed.
+CI runs these checks on Python 3.12 (Ubuntu and Windows) for pushes and pull
+requests targeting `main` and `develop`. A local pass does not mean that CI
+passed.
 
 ## Language
 

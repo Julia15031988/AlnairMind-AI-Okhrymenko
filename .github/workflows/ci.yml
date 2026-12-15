@@ -11,9 +11,14 @@ permissions:
 
 jobs:
   quality:
-    name: Lint and test
-    runs-on: ubuntu-latest
+    name: Lint and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    strategy:
+      # Let both systems finish, so one failure does not hide the other result.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - uses: actions/checkout@v7

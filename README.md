@@ -470,9 +470,10 @@ python -m ruff format .
 ## Continuous integration
 
 GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on
-pushes and pull requests targeting `main` and `develop`. With Python 3.12 on
-Ubuntu it installs `requirements-dev.txt` with `constraints.txt`, then runs
-`pip check`, the Ruff lint and format checks, and the test suite. It uses no
+pushes and pull requests targeting `main` and `develop`. With Python 3.12, on
+both Ubuntu and Windows, it installs `requirements-dev.txt` with
+`constraints.txt`, then runs `pip check`, the Ruff lint and format checks, and
+the test suite. A failure on one system does not cancel the other. It uses no
 secrets and deploys nothing.
 
 ## Current limitations

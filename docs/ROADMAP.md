@@ -46,7 +46,7 @@ format checks, and updated documentation.
   - 2.2.3 DOCX structural validation (implemented).
   - 2.2.4 Validation integration and security review (implemented).
   - 2.3 Document identity and metadata (implemented).
-  - 2.4 Storage service (add a Windows CI job first).
+  - 2.4 Storage service.
   - 2.5 Integration and security testing.
 - **Approved decisions:**
   - API contract changes are introduced by the subphase that needs them.
@@ -177,7 +177,6 @@ Recorded for future work. None of these items is approved for implementation.
 | Dependency versions are not hash-verified             | Phase 12           |
 | A package missing from `constraints.txt` is not detected | Unscheduled     |
 | pip, build tools and Python patch version not pinned  | Phase 12           |
-| CI covers Ubuntu only; no Windows job                 | Before Phase 2.4   |
 | No automated advisory monitoring or update proposals  | Unscheduled        |
 | `opentelemetry-api` held at 1.45.x                    | Next FastAPI update |
 
@@ -203,6 +202,5 @@ requests from untrusted users. None of them blocks Phase 2.3.
 | Other XML parts are unparsed; parse with defusedxml   | Phase 3            | No     |
 | Parsers for text extraction must not log content      | Phase 3            | No     |
 | Compatibility untested with Word, LibreOffice, Docs   | Phase 3            | No     |
-| Windows is verified locally only; no Windows CI job   | Before Phase 2.4   | No     |
 | Two different `413` response formats                  | Unscheduled        | No     |
 | Truncated file parts are not closed explicitly        | Upstream Starlette | No     |
