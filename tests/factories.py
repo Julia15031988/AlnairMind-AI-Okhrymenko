@@ -4,6 +4,7 @@ import io
 import struct
 import warnings
 import zipfile
+import zlib
 from functools import cache
 
 from pypdf import PdfWriter
@@ -202,3 +203,80 @@ def make_ole(*streams: str) -> bytes:
         entry = encoded.ljust(64, b"\x00") + struct.pack("<HB", len(encoded), kind)
         directory += entry.ljust(128, b"\x00")
     return header + directory.ljust(512, b"\x00")
+
+
+def make_raw_zip(
+    parts: dict[str, tuple[bytes, bytes]],
+    *,
+    descriptor: bool | None = None,
+    descriptor_override: bytes | None = None,
+    extra: dict[str, tuple[str, bytes]] | None = None,
+) -> bytes:
+    """Write a DOCX package byte by byte, for layouts ``zipfile`` cannot create.
+
+    ``parts`` adds entries as name to (content, compressed bytes). With
+    ``descriptor`` set, sizes follow the data, signed if it is true. ``extra``
+    maps "central" or "local" to (entry name, extra field).
+    """
+    entries = {
+        name: (content, zlib.compress(content, wbits=-15))
+        for name, content in docx_parts().items()
+    } | parts
+    extra = extra or {}
+    body, directory = bytearray(), bytearray()
+    for name, (content, packed) in entries.items():
+        encoded = name.encode()
+        flags = (0 if name.isascii() else 0x800) | (0 if descriptor is None else 8)
+        values = (zlib.crc32(content), len(packed), len(content))
+        fields = {
+            where: field for where, (part, field) in extra.items() if part == name
+        }
+        local, central = fields.get("local", b""), fields.get("central", b"")
+        offset = len(body)
+        body += struct.pack(
+            "<4s5H3L2H",
+            b"PK\x03\x04",
+            20,
+            flags,
+            8,
+            0,
+            0,
+            *(values if descriptor is None else (0, 0, 0)),
+            len(encoded),
+            len(local),
+        )
+        body += encoded + local + packed
+        if descriptor is not None:
+            signature = b"PK\x07\x08" if descriptor else b""
+            body += descriptor_override or signature + struct.pack("<3L", *values)
+        directory += struct.pack(
+            "<4s6H3L5H2L",
+            b"PK\x01\x02",
+            20,
+            20,
+            flags,
+            8,
+            0,
+            0,
+            *values,
+            len(encoded),
+            len(central),
+            0,
+            0,
+            0,
+            0,
+            offset,
+        )
+        directory += encoded + central
+    end = struct.pack(
+        "<4s4H2LH",
+        b"PK\x05\x06",
+        0,
+        0,
+        len(entries),
+        len(entries),
+        len(directory),
+        len(body),
+        0,
+    )
+    return bytes(body + directory + end)

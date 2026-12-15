@@ -44,6 +44,7 @@ format checks, and updated documentation.
   - 2.2.1 Common document validation and error schema (implemented).
   - 2.2.2 PDF structural validation (implemented).
   - 2.2.3 DOCX structural validation (implemented).
+  - 2.2.4 Validation integration and security review (implemented).
   - 2.3 Document identity.
   - 2.4 Storage service (add a Windows CI job first).
   - 2.5 Integration and security testing.
@@ -176,20 +177,32 @@ Recorded for future work. None of these items is approved for implementation.
 | Dependency versions are not hash-verified             | Phase 12           |
 | A package missing from `constraints.txt` is not detected | Unscheduled     |
 | pip, build tools and Python patch version not pinned  | Phase 12           |
-| CI covers Ubuntu only; no Windows job                 | Unscheduled        |
+| CI covers Ubuntu only; no Windows job                 | Before Phase 2.4   |
 | No automated advisory monitoring or update proposals  | Unscheduled        |
 | `opentelemetry-api` held at 1.45.x                    | Next FastAPI update |
 
 ### Security
 
-| Item                                                  | Planned            |
-| ----------------------------------------------------- | ------------------ |
-| Only the main DOCX parts are parsed as XML            | Phase 3            |
-| Parsing has no process isolation or time limit        | Before public use  |
-| Unlimited queue of requests waiting for the parser    | Phase 12           |
-| Two different `413` response formats                  | Unscheduled        |
-| No concurrency limit or slow-client timeout           | Phase 12           |
-| Truncated file parts are not closed explicitly        | Upstream Starlette |
-| No storage quota                                      | Phase 4            |
-| No authentication or authorization                    | Phase 4 at latest  |
-| No rate limiting                                      | Phase 12           |
+"Public" marks items that must be resolved before the application accepts
+requests from untrusted users. None of them blocks Phase 2.3.
+
+| Item                                                  | Planned            | Public |
+| ----------------------------------------------------- | ------------------ | ------ |
+| No authentication or authorization                    | Phase 4 at latest  | Yes    |
+| No per-user storage quota                             | Phase 4            | Yes    |
+| No request rate limiting                              | Phase 12           | Yes    |
+| Unlimited queue of requests waiting for the parser    | Phase 12           | Yes    |
+| No concurrency limit or slow-client timeout           | Phase 12           | Yes    |
+| Parsers run inside the application process            | Before public use  | Yes    |
+| No CPU or memory limit for parsing                    | Before public use  | Yes    |
+| No parser execution deadline                          | Before public use  | Yes    |
+| No malware scanning                                   | Before public use  | Yes    |
+| PDF JavaScript, actions and attachments are kept      | Before public use  | Yes    |
+| Embedded Office objects and ActiveX are kept          | Before public use  | Yes    |
+| External relationships are kept; never fetch them     | Phase 3            | Yes    |
+| Other XML parts are unparsed; parse with defusedxml   | Phase 3            | No     |
+| Parsers for text extraction must not log content      | Phase 3            | No     |
+| Compatibility untested with Word, LibreOffice, Docs   | Phase 3            | No     |
+| Windows is verified locally only; no Windows CI job   | Before Phase 2.4   | No     |
+| Two different `413` response formats                  | Unscheduled        | No     |
+| Truncated file parts are not closed explicitly        | Upstream Starlette | No     |

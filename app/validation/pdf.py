@@ -19,6 +19,8 @@ from pypdf.errors import DependencyError, LimitReachedError
 from app.validation.errors import DocumentValidationError, ErrorCode
 
 logger = logging.getLogger(__name__)
+# pypdf's warnings quote objects from the document, so none of them may be logged.
+logging.getLogger("pypdf").setLevel(logging.CRITICAL + 1)
 
 # The signature must be the very first bytes of the file.
 _SIGNATURE = re.compile(rb"%PDF-[12]\.[0-9]")

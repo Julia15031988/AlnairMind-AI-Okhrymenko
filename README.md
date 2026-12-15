@@ -3,7 +3,7 @@
 An AI-powered document intelligence platform, built incrementally as an
 independent AI engineering project.
 
-> **Status:** Phase 2.2.3 (DOCX structural validation). The application
+> **Status:** Phase 2.2 (document validation) is complete. The application
 > is an API skeleton. No AI capabilities are implemented yet.
 
 ## Motivation
@@ -30,6 +30,12 @@ keeping its educational and research value.
 | POST   | `/documents/upload` | Checks upload metadata and size; returns metadata  |
 
 ## Upload validation
+
+An upload passes these stages in order. The first failure decides the response.
+
+1. Request-body limit, before and during multipart parsing (`413`).
+2. Form shape, filename, extension and MIME type, size, empty file.
+3. PDF or DOCX structure, chosen by the accepted type, in a worker thread.
 
 `POST /documents/upload` accepts exactly one multipart part, a file named
 `file`. A successful response is `200` with `filename` and `content_type`, both
@@ -90,6 +96,8 @@ real-world documents.
 
 Limits of this check:
 
+- pypdf skips page tree entries that are not dictionaries, even in strict mode.
+  Its log messages are disabled because they quote document content.
 - Page contents, fonts and images are not decoded, so damage inside them is not
   detected. No text is extracted and nothing embedded is executed.
 - A file cut exactly at the end of an earlier incremental revision is a valid
@@ -124,9 +132,10 @@ extracting anything to disk. All failures are `422`.
 | No encrypted entries | `encrypted_document` |
 | Only stored or deflated compression | `unsafe_archive` |
 | No VBA parts or macro-enabled content types | `unsafe_archive` |
-| No overlapping entries or unreferenced data between them | `unsafe_archive` |
-| Local headers agree with the central directory | `invalid_document` |
-| Every entry decompresses to its declared size and CRC | `invalid_document` |
+| No overlapping entries or unreferenced data between them; a data descriptor repeats the declared values | `unsafe_archive` |
+| No Unicode path extra field with a different name | `unsafe_archive` |
+| Local headers and names agree with the central directory | `invalid_document` |
+| Compressed data is exactly one complete stream, matching the declared size and CRC | `invalid_document` |
 | Uncompressed, ratio, XML size and XML depth limits | `archive_limit_exceeded` |
 | `[Content_Types].xml`, `_rels/.rels` and `word/document.xml` are present | `invalid_document` |
 | These three parts are well-formed XML without any DTD or entities | `invalid_document` |
@@ -168,6 +177,10 @@ compresses very well and cannot exhaust anything. Highly repetitive large parts
 can exceed it: a generated table of 100 000 identical empty cells (1.8 MiB) had
 a ratio of about 400 and was rejected. Raise the setting if real documents are
 refused.
+
+The ratio is a heuristic, not a guarantee: a valid deflate stream can be padded
+with empty blocks to lower its ratio. The uncompressed size and XML part limits
+are the real bounds.
 
 Decompression is incremental and limits apply to the bytes actually produced,
 not to declared sizes. This bounds the work per file, but not the total across

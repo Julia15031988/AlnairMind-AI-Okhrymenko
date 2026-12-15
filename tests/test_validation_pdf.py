@@ -270,3 +270,17 @@ def test_stream_position_is_restored_and_stream_stays_open(
 
         assert stream.tell() == position
         assert not stream.closed
+
+
+@pytest.mark.parametrize("child", [b"(SECRET-TEXT)", b"[/SECRET-TEXT]"])
+def test_document_content_is_not_logged(
+    caplog: pytest.LogCaptureFixture, child: bytes
+) -> None:
+    """pypdf warns about such page tree entries and quotes them."""
+    tree = b"<< /Type /Pages /Count 2 /Kids [3 0 R 4 0 R] >>"
+    data = build_pdf([CATALOG, tree, PAGE, child])
+
+    with caplog.at_level(logging.DEBUG):
+        validate_pdf(io.BytesIO(data), max_pages=10)
+
+    assert "SECRET" not in caplog.text

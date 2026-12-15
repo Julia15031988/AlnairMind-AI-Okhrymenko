@@ -8,7 +8,6 @@ extracted to disk, no external resource is retrieved and nothing is executed.
 This module is synchronous and CPU-bound; do not call it on the event loop.
 """
 
-import copy
 import io
 import logging
 import re
@@ -16,7 +15,8 @@ import stat
 import struct
 import unicodedata
 import zipfile
-from collections.abc import Callable
+import zlib
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import BinaryIO
 
@@ -36,7 +36,12 @@ _ZIP64_LOCATOR_SIZE = 20
 _LOCAL_HEADER = struct.Struct("<4s5H3L2H")
 _DATA_DESCRIPTOR_FLAG = 0x8
 # A data descriptor follows the data, with or without its optional signature.
-_DATA_DESCRIPTOR_SIZES = (12, 16)
+_DATA_DESCRIPTOR = struct.Struct("<3L")
+_DATA_DESCRIPTOR_SIGNATURE = b"PK\x07\x08"
+_MAX_DESCRIPTOR_SIZE = len(_DATA_DESCRIPTOR_SIGNATURE) + _DATA_DESCRIPTOR.size
+_UTF8_NAME_FLAG = 0x800
+# Extra field that can give an entry a second name, which some readers prefer.
+_UNICODE_PATH_FIELD = 0x7075
 # Bounds what zipfile loads before the entry count can be checked.
 _DIRECTORY_BYTES_PER_ENTRY = 512
 _DIRECTORY_BYTES_MARGIN = 4096
@@ -97,6 +102,10 @@ def validate_docx(stream: BinaryIO, *, limits: DocxLimits) -> None:
         raise _invalid() from None
     finally:
         stream.seek(position)
+
+
+def _inconsistent() -> Exception:
+    return _invalid("The document archive is inconsistent.")
 
 
 def _invalid(detail: str = "The file is not a valid DOCX document.") -> Exception:
@@ -187,7 +196,7 @@ def _check_package(stream: BinaryIO, directory_offset: int, limits: DocxLimits) 
     with zipfile.ZipFile(stream) as archive:
         entries = archive.infolist()
         _check_entries(entries, limits)
-        _check_layout(stream, entries, directory_offset)
+        data_offsets = _check_layout(stream, entries, directory_offset)
         names = {entry.orig_filename for entry in entries}
         if not names.issuperset(_REQUIRED_PARTS):
             raise _invalid("The DOCX package is missing required parts.")
@@ -202,9 +211,14 @@ def _check_package(stream: BinaryIO, directory_offset: int, limits: DocxLimits) 
         }
         total = 0
         # Every entry is decompressed to verify its real size and checksum.
-        for entry in entries:
+        for entry, offset in zip(entries, data_offsets, strict=True):
             total += _read_entry(
-                archive, entry, inspectors.get(entry.orig_filename), total, limits
+                stream,
+                entry,
+                offset,
+                inspectors.get(entry.orig_filename),
+                total,
+                limits,
             )
 
     _check_structure(content_types, relationships, document)
@@ -242,36 +256,78 @@ def _check_entries(entries: list[zipfile.ZipInfo], limits: DocxLimits) -> None:
 
 def _check_layout(
     stream: BinaryIO, entries: list[zipfile.ZipInfo], directory_offset: int
-) -> None:
+) -> list[int]:
     """Require local headers that agree with the directory and leave no gaps.
 
     Readers that follow local headers must see the same entries as readers that
     follow the central directory: no hidden, overlapping or leading data.
+
+    Returns where the data of each entry starts, in the order of ``entries``.
     """
     end = 0
-    allowed_gaps: tuple[int, ...] = (0,)
+    # What may stand between the previous entry's data and the next header.
+    allowed_gaps: tuple[bytes, ...] = (b"",)
+    data_offsets: dict[int, int] = {}
     for entry in sorted(entries, key=lambda item: item.header_offset):
-        if entry.header_offset - end not in allowed_gaps:
-            raise _unsafe()
+        _check_gap(stream, end, entry.header_offset, allowed_gaps)
         stream.seek(entry.header_offset)
         header = _LOCAL_HEADER.unpack(stream.read(_LOCAL_HEADER.size))
         signature, _, flags, method, _, _, crc, compressed, size, name, extra = header
-        if signature != _ZIP_SIGNATURE or method != entry.compress_type:
-            raise _invalid("The document archive is inconsistent.")
-        relevant = _ENCRYPTED_FLAGS | _DATA_DESCRIPTOR_FLAG
-        if flags & relevant != entry.flag_bits & relevant:
-            raise _invalid("The document archive is inconsistent.")
+        encoding = "utf-8" if entry.flag_bits & _UTF8_NAME_FLAG else "cp437"
+        raw_name = entry.orig_filename.encode(encoding)
+        relevant = _ENCRYPTED_FLAGS | _DATA_DESCRIPTOR_FLAG | _UTF8_NAME_FLAG
+        if (
+            signature != _ZIP_SIGNATURE
+            or method != entry.compress_type
+            or flags & relevant != entry.flag_bits & relevant
+            or stream.read(name) != raw_name
+        ):
+            raise _inconsistent()
+        _check_extra(stream.read(extra), raw_name)
+        _check_extra(entry.extra, raw_name)
+
+        local = (crc, compressed, size)
+        declared = (entry.CRC, entry.compress_size, entry.file_size)
         if flags & _DATA_DESCRIPTOR_FLAG:
-            allowed_gaps = _DATA_DESCRIPTOR_SIZES
+            # The header holds zeros; the descriptor holds the real values.
+            if any(
+                value not in (0, real)
+                for value, real in zip(local, declared, strict=True)
+            ):
+                raise _inconsistent()
+            descriptor = _DATA_DESCRIPTOR.pack(*declared)
+            allowed_gaps = (descriptor, _DATA_DESCRIPTOR_SIGNATURE + descriptor)
         else:
-            allowed_gaps = (0,)
-            declared = (entry.CRC, entry.compress_size, entry.file_size)
-            if (crc, compressed, size) != declared:
-                raise _invalid("The document archive is inconsistent.")
-        end = entry.header_offset + _LOCAL_HEADER.size + name + extra
-        end += entry.compress_size
-    if directory_offset - end not in allowed_gaps:
+            if local != declared:
+                raise _inconsistent()
+            allowed_gaps = (b"",)
+        start = entry.header_offset + _LOCAL_HEADER.size + name + extra
+        data_offsets[entry.header_offset] = start
+        end = start + entry.compress_size
+    _check_gap(stream, end, directory_offset, allowed_gaps)
+    return [data_offsets[entry.header_offset] for entry in entries]
+
+
+def _check_gap(
+    stream: BinaryIO, start: int, end: int, allowed: tuple[bytes, ...]
+) -> None:
+    if not 0 <= end - start <= _MAX_DESCRIPTOR_SIZE:
         raise _unsafe()
+    stream.seek(start)
+    if stream.read(end - start) not in allowed:
+        raise _unsafe()
+
+
+def _check_extra(extra: bytes, name: bytes) -> None:
+    """Reject an extra field that gives the entry a different name."""
+    position = 0
+    while position + 4 <= len(extra):
+        kind, length = struct.unpack_from("<HH", extra, position)
+        value = extra[position + 4 : position + 4 + length]
+        # The name follows a version byte and a checksum of the header name.
+        if kind == _UNICODE_PATH_FIELD and value[5:] != name:
+            raise _unsafe()
+        position += 4 + length
 
 
 def _check_name(name: str) -> None:
@@ -352,9 +408,44 @@ class _MainDocument(_XmlTarget):
             self.bodies += 1
 
 
+def _decompress(
+    stream: BinaryIO, entry: zipfile.ZipInfo, offset: int
+) -> Iterator[bytes]:
+    """Yield an entry's content, which must use exactly its compressed bytes.
+
+    ``zipfile`` is not used for this: it ignores bytes after the end of a
+    deflate stream and accepts a stream that never ends.
+    """
+    stream.seek(offset)
+    remaining = entry.compress_size
+    if entry.compress_type == zipfile.ZIP_STORED:
+        while remaining:
+            chunk = stream.read(min(_CHUNK_SIZE, remaining))
+            if not chunk:
+                raise _inconsistent()
+            remaining -= len(chunk)
+            yield chunk
+        return
+
+    inflater = zlib.decompressobj(-zlib.MAX_WBITS)
+    while not inflater.eof:
+        data = inflater.unconsumed_tail
+        if not data:
+            data = stream.read(min(_CHUNK_SIZE, remaining))
+            remaining -= len(data)
+        chunk = inflater.decompress(data, _CHUNK_SIZE)
+        if chunk:
+            yield chunk
+        elif not data and not inflater.eof:
+            raise _inconsistent()
+    if remaining or inflater.unused_data:
+        raise _inconsistent()
+
+
 def _read_entry(
-    archive: zipfile.ZipFile,
+    stream: BinaryIO,
     entry: zipfile.ZipInfo,
+    offset: int,
     target: _XmlTarget | None,
     total_so_far: int,
     limits: DocxLimits,
@@ -368,28 +459,23 @@ def _read_entry(
         parser = DefusedXMLParser(target=target, forbid_dtd=True)
         feed = parser.feed
 
-    # zipfile stops at the declared size. Raising it reveals what the compressed
-    # data really expands to, which is then compared with the declaration.
-    probe = copy.copy(entry)
-    probe.file_size = limits.max_uncompressed_bytes + 1
-    size = 0
-    with archive.open(probe) as source:
-        # The CRC is verified by zipfile when the end of the data is reached.
-        while chunk := source.read(_CHUNK_SIZE):
-            size += len(chunk)
-            if total_so_far + size > limits.max_uncompressed_bytes:
-                raise _over_limit()
-            if is_xml and size > limits.max_xml_part_bytes:
-                raise _over_limit()
-            if (
-                size > RATIO_CHECK_THRESHOLD
-                and size > limits.max_compression_ratio * entry.compress_size
-            ):
-                raise _over_limit()
-            if feed is not None:
-                feed(chunk)
-    if size != entry.file_size:
-        raise _invalid("The document archive is inconsistent.")
+    size = checksum = 0
+    for chunk in _decompress(stream, entry, offset):
+        size += len(chunk)
+        checksum = zlib.crc32(chunk, checksum)
+        if total_so_far + size > limits.max_uncompressed_bytes:
+            raise _over_limit()
+        if is_xml and size > limits.max_xml_part_bytes:
+            raise _over_limit()
+        if (
+            size > RATIO_CHECK_THRESHOLD
+            and size > limits.max_compression_ratio * entry.compress_size
+        ):
+            raise _over_limit()
+        if feed is not None:
+            feed(chunk)
+    if size != entry.file_size or checksum != entry.CRC:
+        raise _inconsistent()
     if parser is not None:
         parser.close()
     return size

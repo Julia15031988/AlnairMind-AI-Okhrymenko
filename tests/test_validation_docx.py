@@ -4,6 +4,7 @@ import contextlib
 import io
 import logging
 import stat
+import struct
 import zipfile
 import zlib
 from typing import Any
@@ -20,6 +21,7 @@ from tests.factories import (
     docx_parts,
     make_docx,
     make_ole,
+    make_raw_zip,
     make_zip,
     patch_entry,
 )
@@ -555,3 +557,76 @@ def test_missing_part_is_reported_as_missing() -> None:
         accept(make_zip(list(parts.items())))
 
     assert caught.value.detail == "The DOCX package is missing required parts."
+
+
+def deflate(data: bytes, *, final: bool = True) -> bytes:
+    packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+    mode = zlib.Z_FINISH if final else zlib.Z_SYNC_FLUSH
+    return packer.compress(data) + packer.flush(mode)
+
+
+@pytest.mark.parametrize(
+    "packed",
+    [
+        deflate(b"abc") + b"hidden",
+        deflate(b"abc", final=False),
+        deflate(b"abc") + deflate(b"second stream"),
+    ],
+    ids=["trailing-bytes", "unterminated", "two-streams"],
+)
+def test_compressed_data_must_be_exactly_one_deflate_stream(packed: bytes) -> None:
+    accept(make_raw_zip({"word/a.bin": (b"abc", deflate(b"abc"))}))
+    data = make_raw_zip({"word/a.bin": (b"abc", packed)})
+
+    assert rejection(data) == ErrorCode.INVALID_DOCUMENT
+
+
+@pytest.mark.parametrize("signature", [True, False], ids=["signed", "unsigned"])
+def test_data_descriptor_with_correct_values_is_accepted(signature: bool) -> None:
+    accept(make_raw_zip({}, descriptor=signature))
+
+
+@pytest.mark.parametrize("junk", [b"hidden bytes", b"sixteen hidden b"])
+def test_data_descriptor_cannot_carry_other_bytes(junk: bytes) -> None:
+    data = make_raw_zip({}, descriptor=True, descriptor_override=junk)
+
+    assert rejection(data) == ErrorCode.UNSAFE_ARCHIVE
+
+
+@pytest.mark.parametrize("name", [b"word/vbaProject.bin", b"../../evil"])
+@pytest.mark.parametrize("where", ["central", "local"])
+def test_second_name_in_an_extra_field_is_rejected(name: bytes, where: str) -> None:
+    field = struct.pack("<HHBL", 0x7075, 5 + len(name), 1, 0) + name
+    data = make_raw_zip(
+        {"word/a.png": (b"x", deflate(b"x"))}, extra={where: ("word/a.png", field)}
+    )
+
+    assert rejection(data) == ErrorCode.UNSAFE_ARCHIVE
+
+
+def test_matching_unicode_path_field_is_accepted() -> None:
+    name = "word/фото.png".encode()
+    field = struct.pack("<HHBL", 0x7075, 5 + len(name), 1, zlib.crc32(name)) + name
+    part = ("word/фото.png", field)
+
+    accept(
+        make_raw_zip(
+            {"word/фото.png": (b"x", deflate(b"x"))},
+            extra={"central": part, "local": part},
+        )
+    )
+
+
+def test_local_name_must_match_the_directory() -> None:
+    data = make_docx().replace(b"word/document.xml", b"word/documenT.xml", 1)
+
+    assert rejection(data) == ErrorCode.INVALID_DOCUMENT
+
+
+@pytest.mark.parametrize("field", ["crc", "file_size"])
+def test_local_header_cannot_contradict_the_data_descriptor(field: str) -> None:
+    data = patch_entry(
+        make_raw_zip({}, descriptor=True), DOCUMENT, central=False, **{field: 5}
+    )
+
+    assert rejection(data) == ErrorCode.INVALID_DOCUMENT

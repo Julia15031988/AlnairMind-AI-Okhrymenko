@@ -76,6 +76,7 @@ targeting `main` and `develop`. A local pass does not mean that CI passed.
 - Run parsers through `run_to_completion_in_thread`, never on the event loop.
 - Parse strictly; do not repair documents without an approved, documented policy.
 - Never log or return parser exception messages; they can quote document content.
+  Check that a parsing library's own log messages cannot quote it either.
 - Parse XML from documents only with defusedxml, with DTDs forbidden.
 - Never extract archive entries to the filesystem.
 - All parsers share `app.state.parser_limiter`; do not add separate pools.
