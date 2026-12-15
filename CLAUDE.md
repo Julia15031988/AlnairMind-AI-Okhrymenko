@@ -20,6 +20,9 @@ app/
   concurrency.py       bounded worker threads that finish before cancellation
   storage/             DocumentStorage protocol (base.py) and LocalDocumentStorage
                        (local.py): staged, atomically published documents
+  db/                  SQLAlchemy models, sessions, repository (PostgreSQL)
+  chunking/            Chunker protocol and StructureChunker
+  services/processing.py register, extract, persist, chunk (sync)
   extraction/          text extraction: pdf.py, docx.py, service.py, base.py
   schemas/documents.py DocumentMetadata response model
   schemas/extraction.py ExtractedText result model (shared by all formats)
@@ -31,7 +34,9 @@ docs/ROADMAP.md        Proposed phases and acceptance criteria
 ```
 
 Documents are stored on the local filesystem (Phase 2.4) and their text can be
-extracted (Phase 3, no OCR). There is no database, chunking or AI code yet. Do not describe planned
+extracted (Phase 3, no OCR). PostgreSQL (optional, `ALNAIR_DATABASE_URL`) stores documents, extractions and
+chunks; Alembic migrations are in `migrations/`. There is no embedding, vector
+search, OCR or AI code yet. Do not describe planned
 capabilities as implemented.
 
 ## Commands
@@ -45,7 +50,12 @@ Windows, PowerShell, Python 3.12, virtual environment in `.venv`.
 # Run (Swagger UI: http://127.0.0.1:8000/docs)
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 
-# Test
+# Database (Docker Desktop; see README "Database")
+docker compose up -d
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m alembic check   # models match migrations
+
+# Test (PostgreSQL tests need ALNAIR_TEST_DATABASE_URL, else they are skipped)
 .\.venv\Scripts\python.exe -m pytest
 
 # Lint and format check
@@ -93,6 +103,22 @@ passed.
   use the module-level `app` in tests (it reads settings at import).
 - Supported model: one process per storage root; no deduplication, retrieval or
   public deletion yet.
+
+## Database and chunking
+
+- The filesystem stays the source of truth for originals. Write the file first,
+  then the row; never claim cross-system atomicity. Registration is idempotent.
+- Database code is synchronous; call it through `run_to_completion_in_thread`
+  (`storage_limiter` for queries, `parser_limiter` for processing).
+- Every schema change is an Alembic migration (`alembic revision --autogenerate`,
+  then review); `alembic check` must report no drift. Never edit an applied one.
+- Never log or return database exceptions or the URL (`SecretStr`); wrap errors
+  as `DatabaseUnavailableError` through `app.db.session.transaction`.
+- PostgreSQL tests use a per-session database from `tests/conftest.py`; do not
+  replace them with SQLite. CI fails if `ALNAIR_TEST_DATABASE_URL` is missing.
+- A chunker implements `Chunker`; its `signature` identifies strategy and
+  parameters. Change the signature (or `EXTRACTOR_VERSION`) when output changes.
+- Compose binds PostgreSQL to loopback port 5433; keep it local-only.
 
 ## Text extraction
 

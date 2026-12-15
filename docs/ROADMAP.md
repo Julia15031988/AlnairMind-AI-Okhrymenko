@@ -93,7 +93,12 @@ format checks, and updated documentation.
   positions; failures produce explicit errors; image-only documents are reported
   rather than silently returned as empty. OCR is a separate scope decision.
 
-## Phase 4: Document metadata and database integration
+## Phase 4: Document metadata and database integration (MVP implemented)
+
+- **Status:** PostgreSQL (SQLAlchemy 2, Alembic, Docker Compose) stores
+  documents, extractions and chunks; listing and processing endpoints exist.
+  Not implemented: deletion (file plus derived data), authentication and
+  ownership, quotas, backup. The decision to use PostgreSQL is made.
 
 - **Purpose:** track documents and their processing state.
 - **Deliverables:** data model, migrations, repository layer, endpoints to list,
@@ -103,7 +108,12 @@ format checks, and updated documentation.
   empty database; deleting a document removes its file and derived data.
   Authentication and document ownership must be decided here at the latest.
 
-## Phase 5: Text preprocessing and chunking
+## Phase 5: Text preprocessing and chunking (chunking MVP implemented)
+
+- **Status:** deterministic structure-aware character chunking with page,
+  heading and block provenance (`app/chunking/`). Not implemented: text
+  normalization beyond control-character removal, token-based sizes, offsets
+  within blocks, alternative strategies for research.
 
 - **Purpose:** prepare text for retrieval.
 - **Deliverables:** normalization, configurable chunking strategies, chunk

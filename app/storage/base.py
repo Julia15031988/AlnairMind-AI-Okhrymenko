@@ -71,6 +71,10 @@ class DocumentStorage(Protocol):
         """
         ...
 
+    def list_document_ids(self) -> list[UUID]:
+        """Identifiers of all committed documents, in a stable order."""
+        ...
+
     def delete(self, document_id: UUID) -> bool:
         """Remove a committed document (internal use only).
 

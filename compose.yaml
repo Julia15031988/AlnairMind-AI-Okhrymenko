@@ -1,0 +1,25 @@
+# Local PostgreSQL for development and tests.
+#   docker compose up -d
+# Reads ALNAIR_DB_PASSWORD from .env (ignored by Git). The port is bound to
+# loopback only: the application is local-only. Data lives in a named volume;
+# `docker compose down` keeps it, `docker compose down -v` deletes it.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: alnair
+      POSTGRES_PASSWORD: ${ALNAIR_DB_PASSWORD:?Set ALNAIR_DB_PASSWORD in .env}
+      POSTGRES_DB: alnair
+    ports:
+      - "127.0.0.1:${ALNAIR_DB_PORT:-5433}:5432"
+    volumes:
+      - alnair_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alnair -d alnair"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  alnair_pgdata:

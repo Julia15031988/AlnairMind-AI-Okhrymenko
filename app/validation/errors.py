@@ -19,6 +19,7 @@ class ErrorCode(StrEnum):
     ARCHIVE_LIMIT_EXCEEDED = "archive_limit_exceeded"
     STORAGE_UNAVAILABLE = "storage_unavailable"
     DOCUMENT_NOT_FOUND = "document_not_found"
+    DATABASE_UNAVAILABLE = "database_unavailable"
 
 
 class DocumentValidationError(Exception):

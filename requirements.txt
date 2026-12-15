@@ -1,10 +1,13 @@
 # Direct runtime dependencies, pinned to verified versions.
 # Transitive dependencies are not pinned.
+alembic==1.20.1
 anyio==4.16.0
 defusedxml==0.7.1
 fastapi==0.142.2
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32
 pydantic-settings==2.16.4
+psycopg[binary]==3.3.10
 pypdf==7.4.0
+sqlalchemy==2.1.10
 starlette==1.10.0

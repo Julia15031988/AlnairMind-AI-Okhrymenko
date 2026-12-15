@@ -108,17 +108,29 @@ def test_invalid_configuration_stops_application_startup() -> None:
 
 
 def test_env_example_lists_exactly_the_supported_variables() -> None:
-    lines = (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
+    text = (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8")
+    lines = text.splitlines()
     example = dict(line.split("=", 1) for line in lines if line.startswith("ALNAIR_"))
 
-    assert example == {
+    defaults = {
         f"ALNAIR_{name.upper()}": (
             field.default.as_posix()
             if isinstance(field.default, Path)
             else str(field.default)
         )
         for name, field in Settings.model_fields.items()
+        if field.default is not None
     }
+    assert example == defaults
+    # Settings without a default are shown commented out: an empty value would be
+    # invalid, and the feature stays off until the line is enabled.
+    optional = [
+        f"ALNAIR_{name.upper()}"
+        for name, field in Settings.model_fields.items()
+        if field.default is None
+    ]
+    assert optional == ["ALNAIR_DATABASE_URL"]
+    assert all(f"# {name}=" in text for name in optional)
 
 
 @pytest.mark.parametrize(

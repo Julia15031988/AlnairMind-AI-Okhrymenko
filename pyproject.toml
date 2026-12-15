@@ -23,3 +23,7 @@ select = [
 
 [tool.ruff.format]
 line-ending = "lf"
+
+[tool.ruff.lint.per-file-ignores]
+# Generated migrations contain long constraint expressions.
+"migrations/versions/*" = ["E501"]

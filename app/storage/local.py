@@ -287,6 +287,24 @@ class LocalDocumentStorage:
         except OSError as error:
             raise StorageError("The document could not be read.") from error
 
+    def list_document_ids(self) -> list[uuid.UUID]:
+        try:
+            with os.scandir(self.root) as entries:
+                names = [e.name for e in entries if e.name != STAGING_DIRECTORY]
+        except FileNotFoundError:
+            return []
+        except OSError as error:
+            raise StorageError("The storage could not be listed.") from error
+        found = []
+        for name in names:
+            try:
+                parsed = uuid.UUID(name)
+            except ValueError:
+                continue
+            if str(parsed) == name:
+                found.append(parsed)
+        return sorted(found)
+
     def delete(self, document_id: uuid.UUID) -> bool:
         final = self._document_directory(document_id)
         name = f"{uuid.uuid4().hex}{STAGING_SUFFIX}"

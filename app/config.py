@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -40,12 +40,38 @@ class Settings(BaseSettings):
     max_extracted_characters: int = Field(default=1_000_000, gt=0)
     """Most characters extracted from one document; more is a failed extraction."""
 
+    database_url: SecretStr | None = None
+    """``postgresql+psycopg://user:password@host:port/database``. Without it the
+    database features (listing, processing, chunks) answer 503 and uploads are
+    not recorded in a database. Never logged or shown."""
+
+    chunk_size: int = Field(default=1000, gt=0)
+    """Largest chunk, in characters."""
+
+    chunk_overlap: int = Field(default=150, ge=0)
+    """Characters shared by consecutive chunks. Must be below ``chunk_size``."""
+
     storage_root: Path = Path("data/documents")
     """Directory for stored documents. A relative path is resolved against the
     working directory of the server process when storage starts."""
 
     staging_max_age_seconds: int = Field(default=24 * 60 * 60, gt=0)
     """Unfinished writes untouched for this long are removed at startup."""
+
+    @field_validator("database_url")
+    @classmethod
+    def _require_postgresql(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and not value.get_secret_value().startswith(
+            "postgresql+psycopg://"
+        ):
+            raise ValueError("database_url must start with postgresql+psycopg://")
+        return value
+
+    @model_validator(mode="after")
+    def _overlap_below_size(self) -> "Settings":
+        if self.chunk_overlap >= self.chunk_size:
+            raise ValueError("chunk_overlap must be below chunk_size")
+        return self
 
     @field_validator("storage_root")
     @classmethod

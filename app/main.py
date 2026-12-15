@@ -8,8 +8,10 @@ from fastapi import APIRouter, FastAPI
 from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
 from app.config import Settings
+from app.db.session import check_schema_is_current, create_session_factory
 from app.errors import register_error_handlers
 from app.routers.documents import router as documents_router
+from app.services.processing import register_stored_documents
 from app.storage import LocalDocumentStorage
 
 # Shared by all document parsers. Parsing is CPU-bound and largely holds the GIL,
@@ -53,7 +55,18 @@ def create_app(settings: Settings) -> FastAPI:
         await anyio.to_thread.run_sync(
             storage.recover_abandoned_staging, settings.staging_max_age_seconds
         )
-        yield
+        factory = application.state.session_factory
+        if factory is not None:
+            # A configured database must work, or the server refuses to start
+            # (unreachable, or migrations not applied).
+            engine = factory.kw["bind"]
+            await anyio.to_thread.run_sync(check_schema_is_current, engine)
+            await anyio.to_thread.run_sync(register_stored_documents, storage, factory)
+        try:
+            yield
+        finally:
+            if factory is not None:
+                factory.kw["bind"].dispose()
 
     application = FastAPI(
         lifespan=lifespan,
@@ -65,6 +78,11 @@ def create_app(settings: Settings) -> FastAPI:
     application.state.parser_limiter = anyio.CapacityLimiter(PARSER_CONCURRENCY)
     application.state.storage_limiter = anyio.CapacityLimiter(STORAGE_CONCURRENCY)
     application.state.storage = LocalDocumentStorage(settings.storage_root)
+    application.state.session_factory = (
+        create_session_factory(settings.database_url.get_secret_value())
+        if settings.database_url
+        else None
+    )
 
     # Applies to every HTTP route. See "Upload size limits" in README.md.
     application.add_middleware(

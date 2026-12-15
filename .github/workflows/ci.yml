@@ -13,7 +13,10 @@ jobs:
   quality:
     name: Lint and test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      # The tests create and drop their own databases on this server.
+      ALNAIR_TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
     strategy:
       # Let both systems finish, so one failure does not hide the other result.
       fail-fast: false
@@ -28,6 +31,30 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      # Service containers need Linux runners, so PostgreSQL is started by a
+      # step on each system. Windows uses the server preinstalled on the runner.
+      - name: Start PostgreSQL (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          docker run -d --name postgres -e POSTGRES_PASSWORD=postgres \
+            -p 5432:5432 postgres:17-alpine
+          for i in $(seq 1 30); do
+            docker exec postgres pg_isready -U postgres && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Start PostgreSQL (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bin = (Get-ChildItem "C:\Program Files\PostgreSQL\*\bin\initdb.exe" |
+            Select-Object -First 1).DirectoryName
+          $data = Join-Path $env:RUNNER_TEMP "pgdata"
+          & "$bin\initdb.exe" -D $data -U postgres -A trust -E UTF8 --locale=C
+          & "$bin\pg_ctl.exe" -D $data -o "-p 5432" -w start
+          & "$bin\pg_isready.exe" -U postgres
 
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt -c constraints.txt

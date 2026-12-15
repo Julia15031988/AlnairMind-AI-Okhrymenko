@@ -1,16 +1,23 @@
 """Shared pytest fixtures."""
 
 import os
+import uuid
 from collections.abc import Iterator
 
 import pytest
+from alembic import command
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 
 from app.config import Settings
+from app.db.session import alembic_config
 from app.main import create_app
 from app.routers.documents import get_settings
 
+# Read at import: the autouse fixture below clears ALNAIR_ variables per test.
+TEST_DATABASE_URL = os.environ.get("ALNAIR_TEST_DATABASE_URL")
 SMALL_DOCUMENT_LIMIT = 1000
 SMALL_OVERHEAD = 500
 
@@ -78,3 +85,40 @@ def small_app(small_settings: Settings, parsed_requests: list[None]) -> FastAPI:
 def small_client(small_app: FastAPI) -> Iterator[TestClient]:
     with TestClient(small_app) as test_client:
         yield test_client
+
+
+@pytest.fixture(scope="session")
+def database_url() -> Iterator[str]:
+    """A fresh, migrated PostgreSQL database for the whole test session.
+
+    ``ALNAIR_TEST_DATABASE_URL`` must point at a server where the user may create
+    databases. There is no SQLite fallback: without the variable the database
+    tests are skipped locally and fail in CI (where ``CI`` is set).
+    """
+    if not TEST_DATABASE_URL:
+        if os.environ.get("CI"):
+            pytest.fail("ALNAIR_TEST_DATABASE_URL is required in CI")
+        pytest.skip("ALNAIR_TEST_DATABASE_URL is not set (PostgreSQL tests)")
+    name = f"alnair_test_{uuid.uuid4().hex[:12]}"
+    server = make_url(TEST_DATABASE_URL)
+    admin = create_engine(server, isolation_level="AUTOCOMMIT")
+    with admin.connect() as connection:
+        connection.execute(text(f'CREATE DATABASE "{name}"'))
+    url = server.set(database=name).render_as_string(hide_password=False)
+    try:
+        command.upgrade(alembic_config(url), "head")
+        yield url
+    finally:
+        with admin.connect() as connection:
+            connection.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
+        admin.dispose()
+
+
+@pytest.fixture
+def clean_database(database_url: str) -> str:
+    """The test database with all rows removed."""
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        connection.execute(text("TRUNCATE documents CASCADE"))
+    engine.dispose()
+    return database_url
