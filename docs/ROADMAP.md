@@ -20,7 +20,7 @@ format checks, and updated documentation.
   existing endpoints keep their paths and successful responses; CI runs the
   same checks on `main` and `develop`.
 
-## Phase 2: Secure document validation and storage
+## Phase 2: Secure document validation and storage (complete)
 
 - **Purpose:** accept only plausible documents and keep them safely.
 - **Deliverables:** size limits, content-based type detection, safe
@@ -46,8 +46,12 @@ format checks, and updated documentation.
   - 2.2.3 DOCX structural validation (implemented).
   - 2.2.4 Validation integration and security review (implemented).
   - 2.3 Document identity and metadata (implemented).
-  - 2.4 Storage service (implemented, uncommitted at the time of writing).
-  - 2.5 Integration and security testing.
+  - 2.4 Storage service (implemented).
+  - 2.5 Integration check of the ingestion pipeline (implemented). The
+    pipeline (upload, validation, identity, hash, metadata, storage, errors)
+    is covered by `tests/test_upload_storage.py`, `test_upload_integration.py`
+    and the workflow tests in `tests/test_document_text.py`. No further
+    security audit was done in this phase.
 - **Approved decisions:**
   - API contract changes are introduced by the subphase that needs them.
   - Use Starlette's `RequestBodyLimitMiddleware`; accept its two `413` formats.
@@ -73,7 +77,12 @@ format checks, and updated documentation.
   - Temporary files do not outlive rejected, interrupted or malformed uploads.
   - The behaviour is verified against a real Uvicorn server.
 
-## Phase 3: PDF and DOCX parsing
+## Phase 3: PDF and DOCX parsing (MVP implemented)
+
+- **Status:** `GET /documents/{id}/text` extracts text on demand from stored
+  PDF and DOCX files (page numbers, headings, tables, Unicode). OCR, cached
+  results, headers/footnotes/text boxes and per-page scan detection in mixed
+  PDFs are not implemented; results are not persisted until Phase 4.
 
 - **Purpose:** turn stored documents into structured text.
 - **Deliverables:** parser per format behind a common output model, preserved

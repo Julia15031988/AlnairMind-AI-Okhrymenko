@@ -2,6 +2,7 @@
 
 from app.storage.base import (
     DocumentAlreadyStoredError,
+    DocumentNotFoundError,
     DocumentStorage,
     StagingRecoveryReport,
     StorageError,
@@ -12,6 +13,7 @@ from app.storage.local import LocalDocumentStorage
 
 __all__ = [
     "DocumentAlreadyStoredError",
+    "DocumentNotFoundError",
     "DocumentStorage",
     "LocalDocumentStorage",
     "StagingRecoveryReport",

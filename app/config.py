@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     max_docx_xml_part_bytes: int = Field(default=20 * 1024 * 1024, gt=0)
     """Largest accepted size of one XML part after decompression."""
 
+    max_extracted_characters: int = Field(default=1_000_000, gt=0)
+    """Most characters extracted from one document; more is a failed extraction."""
+
     storage_root: Path = Path("data/documents")
     """Directory for stored documents. A relative path is resolved against the
     working directory of the server process when storage starts."""

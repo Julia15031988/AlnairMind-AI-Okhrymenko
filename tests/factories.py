@@ -280,3 +280,122 @@ def make_raw_zip(
         0,
     )
     return bytes(body + directory + end)
+
+
+def _cmap(codes: dict[str, int]) -> bytes:
+    entries = [
+        f"<{code:04X}> <{char.encode('utf-16-be').hex().upper()}>"
+        for char, code in codes.items()
+    ]
+    groups = []
+    for start in range(0, len(entries), 100):
+        chunk = entries[start : start + 100]
+        groups.append(f"{len(chunk)} beginbfchar\n" + "\n".join(chunk) + "\nendbfchar")
+    return (
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+        "/CMapName /Adobe-Identity-UCS def /CMapType 2 def\n"
+        "1 begincodespacerange <0000> <FFFF> endcodespacerange\n"
+        + "\n".join(groups)
+        + "\nendcmap CMapName currentdict /CMap defineresource pop end end"
+    ).encode()
+
+
+def _stream(dictionary: str, data: bytes) -> bytes:
+    return (
+        f"<< {dictionary} /Length {len(data)} >>\nstream\n".encode()
+        + data
+        + b"\nendstream"
+    )
+
+
+def make_text_pdf(pages: list[str]) -> bytes:
+    """Return a PDF whose pages hold the given text (lines split on newlines).
+
+    A non-embedded Type0 font with a ToUnicode map is used, so any Unicode text,
+    Cyrillic included, can be extracted without font files or new dependencies.
+    """
+    codes: dict[str, int] = {}
+    for text in pages:
+        for char in text.replace("\n", ""):
+            codes.setdefault(char, len(codes) + 1)
+    first_page = 6
+    objects: list[bytes] = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        (
+            f"<< /Type /Pages /Count {len(pages)} /Kids ["
+            + " ".join(f"{first_page + 2 * i} 0 R" for i in range(len(pages)))
+            + "] >>"
+        ).encode(),
+        b"<< /Type /Font /Subtype /Type0 /BaseFont /Arial /Encoding /Identity-H "
+        b"/DescendantFonts [4 0 R] /ToUnicode 5 0 R >>",
+        b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Arial /DW 600 "
+        b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> >>",
+        _stream("", _cmap(codes)),
+    ]
+    for index, text in enumerate(pages):
+        number = first_page + 2 * index
+        lines = ["BT /F1 12 Tf 14 260 Td 14 TL"]
+        for line in text.split("\n"):
+            hexed = "".join(f"{codes[c]:04X}" for c in line)
+            lines.append(f"<{hexed}> Tj T*")
+        lines.append("ET")
+        objects.append(
+            (
+                f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents "
+                f"{number + 1} 0 R /Resources << /Font << /F1 3 0 R >> >> >>"
+            ).encode()
+        )
+        objects.append(_stream("", "\n".join(lines).encode()))
+    return build_pdf(objects)
+
+
+def make_scanned_pdf() -> bytes:
+    """Return a one-page PDF that only shows an image, as a scan would."""
+    objects = [
+        CATALOG,
+        PAGE_TREE,
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents 4 0 R "
+        b"/Resources << /XObject << /Im0 5 0 R >> >> >>",
+        _stream("", b"q 72 0 0 72 0 0 cm /Im0 Do Q"),
+        _stream(
+            "/Type /XObject /Subtype /Image /Width 1 /Height 1 "
+            "/ColorSpace /DeviceGray /BitsPerComponent 8",
+            b"\x80",
+        ),
+    ]
+    return build_pdf(objects)
+
+
+W_NS = TRANSITIONAL[0]
+
+
+def para(text: str, style: str | None = None, outline: int | None = None) -> str:
+    """One WordprocessingML paragraph."""
+    properties = ""
+    if style:
+        properties += f'<w:pStyle w:val="{style}"/>'
+    if outline is not None:
+        properties += f'<w:outlineLvl w:val="{outline}"/>'
+    ppr = f"<w:pPr>{properties}</w:pPr>" if properties else ""
+    return f'<w:p>{ppr}<w:r><w:t xml:space="preserve">{text}</w:t></w:r></w:p>'
+
+
+def table(rows: list[list[str]]) -> str:
+    """A WordprocessingML table whose cells hold one paragraph each."""
+    body = "".join(
+        "<w:tr>" + "".join(f"<w:tc>{para(cell)}</w:tc>" for cell in row) + "</w:tr>"
+        for row in rows
+    )
+    return f"<w:tbl>{body}</w:tbl>"
+
+
+def make_text_docx(
+    body: str, *, variant: tuple[str, str] = TRANSITIONAL, extra_namespaces: str = ""
+) -> bytes:
+    """Return a DOCX whose body is the given WordprocessingML."""
+    document = (
+        f'<w:document xmlns:w="{variant[0]}" {extra_namespaces}>'
+        f"<w:body>{body}</w:body></w:document>"
+    )
+    return make_docx({"word/document.xml": document.encode()}, variant=variant)

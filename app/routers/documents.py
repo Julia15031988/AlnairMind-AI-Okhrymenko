@@ -4,11 +4,14 @@ from functools import partial
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile, status
+from pydantic import UUID4
 
 from app.concurrency import run_to_completion_in_thread
 from app.config import Settings
 from app.errors import ErrorResponse, RequestValidationResponse
+from app.extraction import ExtractionLimits, extract_stored_document
 from app.schemas.documents import DocumentMetadata
+from app.schemas.extraction import ExtractedText
 from app.services.documents import process_document
 from app.validation.common import (
     DOCX_MIME_TYPE,
@@ -118,3 +121,57 @@ async def upload_document(
         request.app.state.storage_limiter,
     )
     return metadata
+
+
+TEXT_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status.HTTP_404_NOT_FOUND: {
+        "model": ErrorResponse,
+        "description": "No stored document has this identifier (document_not_found).",
+    },
+    status.HTTP_422_UNPROCESSABLE_CONTENT: {
+        "model": RequestValidationResponse,
+        "description": "The identifier is not a UUID version 4.",
+    },
+    status.HTTP_503_SERVICE_UNAVAILABLE: {
+        "model": ErrorResponse,
+        "description": "The stored document could not be read (storage_unavailable).",
+    },
+}
+
+
+@router.get(
+    "/{document_id}/text",
+    responses=TEXT_ERROR_RESPONSES,
+    response_model=ExtractedText,
+)
+async def get_document_text(
+    document_id: UUID4,
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ExtractedText:
+    """Extract the text of a stored document.
+
+    ``status`` tells what the extraction found: ``success`` (blocks hold the
+    text), ``empty`` (no text), ``ocr_required`` (a PDF with pictures and no
+    text; OCR is not implemented) or ``failed`` (``failure_reason`` says why; the
+    HTTP status is still 200 because the document exists). Text is extracted on
+    every request; nothing is cached or stored, and the stored files are not
+    changed. PDF text keeps its page numbers; DOCX keeps paragraph order,
+    headings and tables.
+    """
+    limits = ExtractionLimits(
+        max_characters=settings.max_extracted_characters,
+        max_pdf_pages=settings.max_pdf_pages,
+        docx=DocxLimits(
+            max_entries=settings.max_docx_entries,
+            max_uncompressed_bytes=settings.max_docx_uncompressed_bytes,
+            max_compression_ratio=settings.max_docx_compression_ratio,
+            max_xml_part_bytes=settings.max_docx_xml_part_bytes,
+        ),
+    )
+    return await run_to_completion_in_thread(
+        partial(
+            extract_stored_document, request.app.state.storage, document_id, limits
+        ),
+        request.app.state.parser_limiter,
+    )

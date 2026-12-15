@@ -31,6 +31,7 @@ def test_default_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.max_docx_xml_part_bytes == 20_971_520
     assert settings.storage_root == Path("data/documents")
     assert settings.staging_max_age_seconds == 86_400
+    assert settings.max_extracted_characters == 1_000_000
 
 
 def test_environment_variables_override_defaults(

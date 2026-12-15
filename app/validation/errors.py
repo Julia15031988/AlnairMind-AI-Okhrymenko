@@ -18,6 +18,7 @@ class ErrorCode(StrEnum):
     UNSAFE_ARCHIVE = "unsafe_archive"
     ARCHIVE_LIMIT_EXCEEDED = "archive_limit_exceeded"
     STORAGE_UNAVAILABLE = "storage_unavailable"
+    DOCUMENT_NOT_FOUND = "document_not_found"
 
 
 class DocumentValidationError(Exception):

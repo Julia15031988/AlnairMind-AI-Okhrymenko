@@ -20,7 +20,9 @@ app/
   concurrency.py       bounded worker threads that finish before cancellation
   storage/             DocumentStorage protocol (base.py) and LocalDocumentStorage
                        (local.py): staged, atomically published documents
+  extraction/          text extraction: pdf.py, docx.py, service.py, base.py
   schemas/documents.py DocumentMetadata response model
+  schemas/extraction.py ExtractedText result model (shared by all formats)
   services/documents.py document identity, SHA-256 and metadata (synchronous)
   errors.py            error schema and error code to HTTP status mapping
 tests/                 pytest API tests using FastAPI TestClient
@@ -28,8 +30,8 @@ tests/                 pytest API tests using FastAPI TestClient
 docs/ROADMAP.md        Proposed phases and acceptance criteria
 ```
 
-Documents are stored on the local filesystem (Phase 2.4). There is no retrieval,
-text extraction, database or AI code yet. Do not describe planned
+Documents are stored on the local filesystem (Phase 2.4) and their text can be
+extracted (Phase 3, no OCR). There is no database, chunking or AI code yet. Do not describe planned
 capabilities as implemented.
 
 ## Commands
@@ -91,6 +93,20 @@ passed.
   use the module-level `app` in tests (it reads settings at import).
 - Supported model: one process per storage root; no deduplication, retrieval or
   public deletion yet.
+
+## Text extraction
+
+- One extractor per format in `app/extraction/`, all returning `ParsedDocument`;
+  `service.py` turns it into the `ExtractedText` API model. Add a format by
+  adding an extractor and an entry in `_EXTRACTORS`.
+- Runs through `run_to_completion_in_thread` with `parser_limiter`. Reads the
+  stored original through `storage.open_content`; never modify stored files.
+- DOCX XML is parsed with defusedxml (`forbid_dtd=True`) as an event stream,
+  never into a tree. Never log or return parser messages or document text.
+- Extraction failures are a `failed` result, not an exception; a missing
+  document is `DocumentNotFoundError` (404).
+- Test documents come from `tests/factories.py` (`make_text_pdf`,
+  `make_text_docx`, `make_scanned_pdf`); no fixtures are committed.
 
 ## Error handling
 

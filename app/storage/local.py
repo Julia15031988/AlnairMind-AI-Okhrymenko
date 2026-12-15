@@ -24,6 +24,7 @@ from typing import BinaryIO
 from app.schemas.documents import DocumentMetadata
 from app.storage.base import (
     DocumentAlreadyStoredError,
+    DocumentNotFoundError,
     StagingRecoveryReport,
     StorageError,
     StorageInitializationError,
@@ -39,6 +40,7 @@ _STAGING_NAME = re.compile(r"^[0-9a-f]{32}\.staging$")
 METADATA_FILENAME = "metadata.json"
 CONTENT_EXTENSIONS = {PDF_MIME_TYPE: "pdf", DOCX_MIME_TYPE: "docx"}
 WRITE_CHUNK_SIZE = 64 * 1024
+MAX_METADATA_BYTES = 64 * 1024
 
 
 def _is_link(info: os.stat_result) -> bool:
@@ -252,6 +254,38 @@ class LocalDocumentStorage:
             # Left for recover_abandoned_staging. Never raised: the original
             # failure is the one to report.
             logger.warning("Could not remove a staging directory after a failure.")
+
+    def open_content(self, document_id: uuid.UUID) -> tuple[DocumentMetadata, BinaryIO]:
+        directory = self._document_directory(document_id)
+        try:
+            try:
+                info = os.lstat(directory)
+            except FileNotFoundError:
+                raise DocumentNotFoundError("The document does not exist.") from None
+            if _is_link(info) or not stat.S_ISDIR(info.st_mode):
+                raise StorageError("A stored document is not a plain directory.")
+            with open(directory / METADATA_FILENAME, "rb") as handle:
+                raw = handle.read(MAX_METADATA_BYTES + 1)
+            if len(raw) > MAX_METADATA_BYTES:
+                raise StorageError("Stored metadata is too large.")
+            try:
+                metadata = DocumentMetadata.model_validate_json(raw)
+            except ValueError as error:
+                raise StorageError("Stored metadata is invalid.") from error
+            extension = CONTENT_EXTENSIONS.get(metadata.content_type)
+            if extension is None or metadata.document_id != document_id:
+                raise StorageError("Stored metadata does not match the document.")
+            content = directory / f"content.{extension}"
+            content_info = os.lstat(content)
+            if (
+                _is_link(content_info)
+                or not stat.S_ISREG(content_info.st_mode)
+                or content_info.st_size != metadata.size_bytes
+            ):
+                raise StorageError("The stored content is not the uploaded file.")
+            return metadata, open(content, "rb")
+        except OSError as error:
+            raise StorageError("The document could not be read.") from error
 
     def delete(self, document_id: uuid.UUID) -> bool:
         final = self._document_directory(document_id)

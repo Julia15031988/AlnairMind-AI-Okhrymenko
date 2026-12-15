@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app.storage.base import StorageError
+from app.storage.base import DocumentNotFoundError, StorageError
 from app.validation.errors import DocumentValidationError, ErrorCode
 
 STATUS_BY_CODE = {
@@ -22,6 +22,7 @@ STATUS_BY_CODE = {
     ErrorCode.UNSAFE_ARCHIVE: status.HTTP_422_UNPROCESSABLE_CONTENT,
     ErrorCode.ARCHIVE_LIMIT_EXCEEDED: status.HTTP_422_UNPROCESSABLE_CONTENT,
     ErrorCode.STORAGE_UNAVAILABLE: status.HTTP_503_SERVICE_UNAVAILABLE,
+    ErrorCode.DOCUMENT_NOT_FOUND: status.HTTP_404_NOT_FOUND,
 }
 
 
@@ -61,8 +62,19 @@ async def _handle_storage_error(request: Request, error: Exception) -> JSONRespo
     )
 
 
+async def _handle_not_found(request: Request, error: Exception) -> JSONResponse:
+    body = ErrorResponse(
+        detail="The document does not exist.", code=ErrorCode.DOCUMENT_NOT_FOUND
+    )
+    return JSONResponse(
+        status_code=STATUS_BY_CODE[ErrorCode.DOCUMENT_NOT_FOUND],
+        content=body.model_dump(mode="json"),
+    )
+
+
 def register_error_handlers(application: FastAPI) -> None:
     application.add_exception_handler(
         DocumentValidationError, _handle_document_validation_error
     )
     application.add_exception_handler(StorageError, _handle_storage_error)
+    application.add_exception_handler(DocumentNotFoundError, _handle_not_found)

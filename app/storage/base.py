@@ -27,6 +27,10 @@ class DocumentAlreadyStoredError(StorageError):
     """A committed document with this identifier exists; it was left untouched."""
 
 
+class DocumentNotFoundError(StorageError):
+    """No committed document has this identifier."""
+
+
 class StorageIntegrityError(StorageError):
     """The bytes read from the source differ from the described document."""
 
@@ -55,6 +59,15 @@ class DocumentStorage(Protocol):
         ``metadata.document_id``. On any failure nothing becomes visible, an
         already committed document is never modified, and ``StorageError`` is
         raised. The position of ``source`` is restored.
+        """
+        ...
+
+    def open_content(self, document_id: UUID) -> tuple[DocumentMetadata, BinaryIO]:
+        """Open a committed document for reading (internal use only).
+
+        Returns its stored metadata and a binary stream of the original bytes,
+        which the caller must close. Raises ``DocumentNotFoundError`` if the
+        document does not exist and ``StorageError`` if it cannot be read.
         """
         ...
 
