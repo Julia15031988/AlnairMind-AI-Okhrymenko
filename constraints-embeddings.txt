@@ -1,0 +1,34 @@
+# Exact versions of the optional embedding stack (requirements-embeddings.txt),
+# resolved and verified on Windows, CPython 3.12, with the CUDA 12.4 build of
+# PyTorch. Use together with constraints.txt:
+#   -c constraints.txt -c constraints-embeddings.txt
+# Linux resolves additional packages for PyTorch (nvidia-*, triton) that are not
+# pinned here; this stack was not installed or tested on Linux. See README.
+cloudpickle==3.1.3
+filelock==4.2.4
+fsspec==2026.9.0
+hf-xet==1.8.2
+huggingface_hub==2.7.0
+Jinja2==3.1.6
+joblib==1.6.0
+kernels==0.19.1
+markdown-it-py==4.3.0
+mdurl==0.1.2
+mpmath==1.3.0
+narwhals==2.31.0
+networkx==3.7
+numpy==2.5.5
+regex==2026.12.10
+rich==15.0.0
+safetensors==0.8.0
+scikit-learn==1.10.0
+scipy==1.18.1
+setuptools==78.1.0
+shellingham==1.5.4
+sympy==1.13.1
+threadpoolctl==3.8.0
+tokenizers==0.23.3
+tomlkit==0.15.3
+tqdm==4.70.2
+transformers==5.27.1
+typer==0.29.3

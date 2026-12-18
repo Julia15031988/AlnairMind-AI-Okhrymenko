@@ -1,0 +1,13 @@
+# Optional: local embeddings (Phase 6). Not needed to run the rest of the
+# application or the routine tests; the model is imported only when used.
+#
+# Install PyTorch first, from the index matching your GPU driver. For an NVIDIA
+# driver that supports CUDA 12.4 or newer (verified: RTX 4060, driver 555.97):
+#   python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+# CPU only:
+#   python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+# Then:
+#   python -m pip install -r requirements-embeddings.txt -c constraints.txt -c constraints-embeddings.txt
+-r requirements.txt
+sentence-transformers==6.3.0
+torch==2.6.0

@@ -21,6 +21,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from app.db.vector import EMBEDDING_DIMENSION, Vector
+
 # Explicit names keep migrations stable and constraints easy to recognise.
 NAMING = {
     "ix": "ix_%(column_0_label)s",
@@ -129,3 +131,44 @@ class Chunk(Base):
     block_start: Mapped[int] = mapped_column(Integer)
     block_end: Mapped[int] = mapped_column(Integer)
     """First and last extraction block (indexes into ``extractions.blocks``)."""
+
+
+class DocumentEmbedding(Base):
+    """Which model and chunking the stored vectors of a document belong to."""
+
+    __tablename__ = "document_embeddings"
+    __table_args__ = (
+        CheckConstraint("chunk_count > 0", name="chunk_count_positive"),
+        CheckConstraint("dimension > 0", name="dimension_positive"),
+    )
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("extractions.document_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    model_name: Mapped[str] = mapped_column(Text)
+    model_revision: Mapped[str] = mapped_column(Text)
+    dimension: Mapped[int] = mapped_column(Integer)
+    config_signature: Mapped[str] = mapped_column(Text)
+    """Everything that changes the vectors: model, revision, prefixes, normalization."""
+    chunked_with: Mapped[str] = mapped_column(Text)
+    """Chunker signature of the chunks that were embedded."""
+    chunk_count: Mapped[int] = mapped_column(Integer)
+    embedded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class ChunkEmbedding(Base):
+    __tablename__ = "chunk_embeddings"
+    __table_args__ = (Index("ix_chunk_embeddings_document_id", "document_id"),)
+
+    chunk_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("chunks.id", ondelete="CASCADE"), primary_key=True
+    )
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("document_embeddings.document_id", ondelete="CASCADE"),
+    )
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSION))

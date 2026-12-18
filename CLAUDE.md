@@ -20,7 +20,11 @@ app/
   concurrency.py       bounded worker threads that finish before cancellation
   storage/             DocumentStorage protocol (base.py) and LocalDocumentStorage
                        (local.py): staged, atomically published documents
-  db/                  SQLAlchemy models, sessions, repository (PostgreSQL)
+  db/                  SQLAlchemy models, sessions, repository (PostgreSQL),
+                       vector.py (pgvector column type)
+  embedding/           Embedder protocol, EmbeddingConfig, SentenceTransformerEmbedder
+  routers/search.py    POST /search (embed endpoint is in routers/documents.py)
+  services/search.py   embed_document and search (sync)
   chunking/            Chunker protocol and StructureChunker
   services/processing.py register, extract, persist, chunk (sync)
   extraction/          text extraction: pdf.py, docx.py, service.py, base.py
@@ -35,8 +39,9 @@ docs/ROADMAP.md        Proposed phases and acceptance criteria
 
 Documents are stored on the local filesystem (Phase 2.4) and their text can be
 extracted (Phase 3, no OCR). PostgreSQL (optional, `ALNAIR_DATABASE_URL`) stores documents, extractions and
-chunks; Alembic migrations are in `migrations/`. There is no embedding, vector
-search, OCR or AI code yet. Do not describe planned
+chunks; Alembic migrations are in `migrations/`. Chunks can be embedded locally (Phase 6, optional torch stack) and searched by
+exact cosine similarity with pgvector (Phase 7). There is no LLM, RAG, OCR,
+reranking, hybrid search or approximate index yet. Do not describe planned
 capabilities as implemented.
 
 ## Commands
@@ -51,7 +56,7 @@ Windows, PowerShell, Python 3.12, virtual environment in `.venv`.
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 
 # Database (Docker Desktop; see README "Database")
-docker compose up -d
+docker compose up -d --build
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m alembic check   # models match migrations
 
@@ -118,7 +123,28 @@ passed.
   replace them with SQLite. CI fails if `ALNAIR_TEST_DATABASE_URL` is missing.
 - A chunker implements `Chunker`; its `signature` identifies strategy and
   parameters. Change the signature (or `EXTRACTOR_VERSION`) when output changes.
+- Compose builds PostgreSQL 17 with pgvector from `docker/postgres`.
 - Compose binds PostgreSQL to loopback port 5433; keep it local-only.
+
+## Embeddings and search
+
+- The model sits behind the `Embedder` protocol (`app/embedding/base.py`). Routine
+  tests use `tests/fake_embedder.py`; real-model tests are gated by
+  `ALNAIR_RUN_MODEL_TESTS=1`. CI never downloads a model.
+- `EmbeddingConfig.signature` covers model, revision, dimension, normalization
+  and E5 prefixes. Change it whenever vectors change. Search must keep joining
+  on the signature and on the chunker signature (`chunked_with`); never search
+  vectors of another configuration.
+- Never truncate input to the token limit: raise `InputTooLongError`.
+- Torch and Sentence Transformers are optional (`requirements-embeddings.txt`,
+  `constraints-embeddings.txt`) and imported only inside the loader. Core
+  requirements and CI stay free of them.
+- Run inference through `run_to_completion_in_thread` with `embedding_limiter`
+  (1 slot), never inside a database transaction. Never log or return model
+  errors, texts or paths.
+- Search is exact cosine (`<=>`); adding an approximate index is a decision to
+  ask about. Never delete or recreate the `alnair_pgdata` volume without approval.
+- The PostgreSQL image must contain pgvector (`docker/postgres/Dockerfile`).
 
 ## Text extraction
 

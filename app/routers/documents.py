@@ -17,9 +17,11 @@ from app.extraction import ExtractionLimits, extract_stored_document
 from app.schemas.chunks import ChunkList, ChunkRead, ProcessingResult
 from app.schemas.documents import DocumentMetadata
 from app.schemas.extraction import ExtractedText
+from app.schemas.search import EmbeddingResult
 from app.services.documents import process_document
 from app.services.processing import process_document as process_stored
 from app.services.processing import store_and_register
+from app.services.search import embed_document
 from app.storage.base import DocumentNotFoundError
 from app.validation.common import (
     DOCX_MIME_TYPE,
@@ -286,3 +288,43 @@ async def get_document_chunks(document_id: UUID4, request: Request) -> ChunkList
             )
 
     return await run_to_completion_in_thread(query, request.app.state.storage_limiter)
+
+
+EMBED_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    **DATABASE_ERROR_RESPONSES,
+    status.HTTP_409_CONFLICT: {
+        "model": ErrorResponse,
+        "description": (
+            "Not processed yet (document_not_processed) or processed again "
+            "meanwhile (concurrent_change)."
+        ),
+    },
+    status.HTTP_422_UNPROCESSABLE_CONTENT: {
+        "model": ErrorResponse | RequestValidationResponse,
+        "description": "A chunk exceeds the model's token limit (input_too_long).",
+    },
+}
+
+
+@router.post(
+    "/{document_id}/embed",
+    responses=EMBED_ERROR_RESPONSES,
+    response_model=EmbeddingResult,
+)
+async def embed_stored_document(
+    document_id: UUID4, request: Request
+) -> EmbeddingResult:
+    """Compute and store the embeddings of a processed document's chunks.
+
+    Idempotent: if current embeddings (same model, revision, prefixes and
+    chunking) exist, nothing is computed. Otherwise the old ones are replaced
+    in one transaction. A chunk longer than the model's token limit is an error,
+    never truncated. The first call loads the model.
+    """
+    app = request.app
+    return await run_to_completion_in_thread(
+        partial(
+            embed_document, app.state.session_factory, app.state.embedder, document_id
+        ),
+        app.state.embedding_limiter,
+    )

@@ -1,11 +1,12 @@
-# Local PostgreSQL for development and tests.
-#   docker compose up -d
+# Local PostgreSQL (with the pgvector extension) for development and tests.
+#   docker compose up -d --build
 # Reads ALNAIR_DB_PASSWORD from .env (ignored by Git). The port is bound to
 # loopback only: the application is local-only. Data lives in a named volume;
 # `docker compose down` keeps it, `docker compose down -v` deletes it.
 services:
   postgres:
-    image: postgres:17-alpine
+    build: docker/postgres
+    image: alnair-postgres:17-pgvector
     restart: unless-stopped
     environment:
       POSTGRES_USER: alnair

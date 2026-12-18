@@ -20,6 +20,11 @@ class ErrorCode(StrEnum):
     STORAGE_UNAVAILABLE = "storage_unavailable"
     DOCUMENT_NOT_FOUND = "document_not_found"
     DATABASE_UNAVAILABLE = "database_unavailable"
+    EMBEDDING_UNAVAILABLE = "embedding_unavailable"
+    INPUT_TOO_LONG = "input_too_long"
+    DOCUMENT_NOT_PROCESSED = "document_not_processed"
+    DOCUMENT_NOT_INDEXED = "document_not_indexed"
+    CONCURRENT_CHANGE = "concurrent_change"
 
 
 class DocumentValidationError(Exception):

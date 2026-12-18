@@ -124,6 +124,10 @@ format checks, and updated documentation.
 
 ## Phase 6: Embedding generation
 
+**Status: MVP implemented** (`intfloat/multilingual-e5-small`, local, optional
+torch stack, configuration signature stored with the vectors). Not done: a
+baseline retrieval dataset and recall measurements.
+
 - **Purpose:** represent chunks as vectors.
 - **Deliverables:** embedding interface, one implementation, batching, recorded
   model name and version, a small baseline retrieval dataset.
@@ -133,6 +137,11 @@ format checks, and updated documentation.
   chosen model is documented.
 
 ## Phase 7: Vector search
+
+**Status: MVP implemented** (pgvector, exact cosine search, `POST /search`,
+document filter, provenance and scores). Not done: approximate index, recall@k
+on a dataset, and removal of vectors when documents are deleted (there is no
+deletion yet).
 
 - **Purpose:** find semantically relevant chunks.
 - **Deliverables:** vector storage and index, similarity search endpoint,

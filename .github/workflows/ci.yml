@@ -38,19 +38,27 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           docker run -d --name postgres -e POSTGRES_PASSWORD=postgres \
-            -p 5432:5432 postgres:17-alpine
+            -p 5432:5432 pgvector/pgvector:pg17
           for i in $(seq 1 30); do
             docker exec postgres pg_isready -U postgres && exit 0
             sleep 1
           done
           exit 1
 
-      - name: Start PostgreSQL (Windows)
+      - name: Start PostgreSQL with pgvector (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $bin = (Get-ChildItem "C:\Program Files\PostgreSQL\*\bin\initdb.exe" |
             Select-Object -First 1).DirectoryName
+          # pgvector has no Windows binaries: build the pinned tag with MSVC.
+          $env:PGROOT = Split-Path $bin
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" `
+            -latest -products * -property installationPath
+          git clone --branch v0.8.0 --depth 1 https://github.com/pgvector/pgvector.git `
+            "$env:RUNNER_TEMP\pgvector"
+          cmd /c "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" && cd /d `"$env:RUNNER_TEMP\pgvector`" && nmake /F Makefile.win && nmake /F Makefile.win install"
+          if ($LASTEXITCODE -ne 0) { throw "pgvector build failed" }
           $data = Join-Path $env:RUNNER_TEMP "pgdata"
           & "$bin\initdb.exe" -D $data -U postgres -A trust -E UTF8 --locale=C
           & "$bin\pg_ctl.exe" -D $data -o "-p 5432" -w start

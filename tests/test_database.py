@@ -74,7 +74,7 @@ def test_migrations_match_the_models(database_url: str) -> None:
     with engine.connect() as connection:
         context = MigrationContext.configure(connection)
         assert compare_metadata(context, Base.metadata) == []
-        assert context.get_current_revision() == "0001"
+        assert context.get_current_revision() == "0002"
     engine.dispose()
 
 
@@ -89,9 +89,13 @@ def test_downgrade_and_upgrade_round_trip(database_url: str) -> None:
         config = alembic_config(url)
         command.upgrade(config, "head")
         engine = create_engine(url)
-        assert {"documents", "extractions", "chunks"} <= set(
-            inspect(engine).get_table_names()
-        )
+        assert {
+            "documents",
+            "extractions",
+            "chunks",
+            "document_embeddings",
+            "chunk_embeddings",
+        } <= set(inspect(engine).get_table_names())
         command.downgrade(config, "base")
         assert set(inspect(engine).get_table_names()) <= {"alembic_version"}
         command.upgrade(config, "head")  # applying again works

@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.db.session import DatabaseUnavailableError
+from app.embedding.base import EmbeddingError
 from app.storage.base import DocumentNotFoundError, StorageError
 from app.validation.errors import DocumentValidationError, ErrorCode
 
@@ -25,6 +26,11 @@ STATUS_BY_CODE = {
     ErrorCode.STORAGE_UNAVAILABLE: status.HTTP_503_SERVICE_UNAVAILABLE,
     ErrorCode.DOCUMENT_NOT_FOUND: status.HTTP_404_NOT_FOUND,
     ErrorCode.DATABASE_UNAVAILABLE: status.HTTP_503_SERVICE_UNAVAILABLE,
+    ErrorCode.EMBEDDING_UNAVAILABLE: status.HTTP_503_SERVICE_UNAVAILABLE,
+    ErrorCode.INPUT_TOO_LONG: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ErrorCode.DOCUMENT_NOT_PROCESSED: status.HTTP_409_CONFLICT,
+    ErrorCode.DOCUMENT_NOT_INDEXED: status.HTTP_409_CONFLICT,
+    ErrorCode.CONCURRENT_CHANGE: status.HTTP_409_CONFLICT,
 }
 
 
@@ -86,6 +92,17 @@ async def _handle_database_error(request: Request, error: Exception) -> JSONResp
     )
 
 
+async def _handle_embedding_error(request: Request, error: Exception) -> JSONResponse:
+    body = ErrorResponse(
+        detail="The embedding model is temporarily unavailable.",
+        code=ErrorCode.EMBEDDING_UNAVAILABLE,
+    )
+    return JSONResponse(
+        status_code=STATUS_BY_CODE[ErrorCode.EMBEDDING_UNAVAILABLE],
+        content=body.model_dump(mode="json"),
+    )
+
+
 def register_error_handlers(application: FastAPI) -> None:
     application.add_exception_handler(
         DocumentValidationError, _handle_document_validation_error
@@ -93,3 +110,4 @@ def register_error_handlers(application: FastAPI) -> None:
     application.add_exception_handler(StorageError, _handle_storage_error)
     application.add_exception_handler(DocumentNotFoundError, _handle_not_found)
     application.add_exception_handler(DatabaseUnavailableError, _handle_database_error)
+    application.add_exception_handler(EmbeddingError, _handle_embedding_error)

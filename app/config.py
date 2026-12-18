@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -50,6 +51,19 @@ class Settings(BaseSettings):
 
     chunk_overlap: int = Field(default=150, ge=0)
     """Characters shared by consecutive chunks. Must be below ``chunk_size``."""
+
+    embedding_model: str = "intfloat/multilingual-e5-small"
+    """Sentence Transformers model. The E5 prefixes and the 384 dimensions are
+    built in; another model needs matching code and a migration."""
+
+    embedding_model_revision: str = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+    """Exact model revision (commit). Embeddings of another revision are not mixed."""
+
+    embedding_device: Literal["auto", "cpu", "cuda"] = "auto"
+    """``auto`` uses CUDA if available; ``cuda`` falls back to the CPU."""
+
+    embedding_batch_size: int = Field(default=32, gt=0, le=1024)
+    """Chunks encoded per model call."""
 
     storage_root: Path = Path("data/documents")
     """Directory for stored documents. A relative path is resolved against the

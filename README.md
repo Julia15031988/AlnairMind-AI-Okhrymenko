@@ -32,6 +32,8 @@ keeping its educational and research value.
 | GET    | `/documents` | Lists registered documents (needs the database) |
 | POST   | `/documents/{document_id}/process` | Extracts, stores the result and chunks it (needs the database) |
 | GET    | `/documents/{document_id}/chunks` | Returns the stored chunks (needs the database) |
+| POST   | `/documents/{document_id}/embed` | Embeds the chunks of a processed document (needs the database and the model) |
+| POST   | `/search` | Semantic search over embedded chunks (needs the database and the model) |
 
 ## Upload validation
 
@@ -445,6 +447,13 @@ python -m alembic upgrade head           # reads ALNAIR_DATABASE_URL
 python -m uvicorn app.main:app --env-file .env
 ```
 
+The compose service builds `docker/postgres/Dockerfile`: PostgreSQL 17 (Alpine,
+the same base as before, so the existing `alnair_pgdata` volume is reused) with
+the pgvector extension v0.8.0. Use `docker compose up -d --build` after pulling
+this change; the data volume is kept. CI uses `pgvector/pgvector:pg17` on Ubuntu
+and builds the same pgvector tag with MSVC against the preinstalled PostgreSQL on
+Windows.
+
 Port 5433 avoids a clash with a PostgreSQL that already uses 5432; change it
 with `ALNAIR_DB_PORT`. `docker compose down` keeps the data, `down -v` deletes it.
 When a database is configured the server **refuses to start** if it cannot be
@@ -538,6 +547,78 @@ Example (`GET /documents/{id}/chunks`):
 "failure_reason", "extraction_reused", "chunker", "chunk_count", "chunks_reused"}`.
 `GET /documents?limit=&offset=` returns the `DocumentMetadata` list, oldest first.
 
+## Embeddings and semantic search
+
+Implemented in Phases 6 and 7 (MVP). Chunks are turned into vectors with a
+local model and searched by meaning. There is **no LLM, RAG, reranking or hybrid
+search**.
+
+- **Model:** `intfloat/multilingual-e5-small` (384 dimensions, multilingual,
+  including Ukrainian), through Sentence Transformers and PyTorch, pinned to an
+  exact Hugging Face revision. The E5 prefixes `passage: ` (chunks) and
+  `query: ` (queries) are added by the embedder; vectors are L2-normalized, so
+  cosine similarity equals the dot product. Inference runs in eval and
+  inference mode, in batches (`ALNAIR_EMBEDDING_BATCH_SIZE`). The model is
+  loaded lazily on first use (several seconds; about 470 MB downloaded once
+  into the Hugging Face cache) and then reused. Inference is serialized (one
+  call at a time). Nothing is sent to a service: the text stays local.
+- **Device:** `ALNAIR_EMBEDDING_DEVICE=auto` uses CUDA when PyTorch sees a GPU
+  and falls back to the CPU otherwise (also if loading on the GPU fails).
+- **Token limit:** the model accepts 512 tokens (a 1000-character chunk is
+  about 250). Text is **never truncated silently**: a chunk over the limit makes
+  `/embed` fail with `422 input_too_long` (lower `ALNAIR_CHUNK_SIZE` and
+  process the document again), a query over the limit is rejected the same way.
+- **Storage:** tables `document_embeddings` (model, revision, dimension,
+  configuration signature, chunker signature, chunk count) and
+  `chunk_embeddings` (`vector(384)` per chunk) from migration `0002`, which also
+  runs `CREATE EXTENSION vector`. The PostgreSQL server needs pgvector (see
+  Database). Search is **exact** (`<=>` cosine distance, no approximate index);
+  that is fine for a local single-user corpus and will not scale to millions of
+  chunks.
+- **Stale vectors are never used.** A search only considers documents whose
+  stored configuration signature (model, revision, dimension, normalization,
+  prefixes) equals the running one **and** whose chunker signature equals the
+  one of the current chunks. Processing a document again removes its vectors.
+  Changing the model, revision or chunking therefore hides old vectors until
+  the document is embedded again.
+- **Idempotent:** `POST /documents/{id}/embed` does nothing (`"reused": true`)
+  if current vectors exist. Inference runs outside any database transaction; the
+  vectors are stored in one transaction, and `409 concurrent_change` is returned
+  if the chunks were replaced meanwhile. Failures: `409 document_not_processed`,
+  `404 document_not_found`, `503 embedding_unavailable` (model or inference;
+  no details are returned) and `503 database_unavailable`.
+- **Search:** `POST /search` with `{"query", "top_k" (1-50, default 5),
+  "document_id" (optional)}`. A blank query or one over 2000 characters is a
+  `422`. The answer lists hits ordered by cosine similarity (`score`, -1 to 1)
+  with the original chunk text, `filename`, `page_start`/`page_end` (PDF),
+  `headings` and `block_start`/`block_end`. Documents without current
+  embeddings are skipped (`indexed_documents` shows how many were searched); a
+  filter on an unembedded document is `409 document_not_indexed`.
+
+The embedding stack is optional and not installed by `requirements-dev.txt`
+(routine tests use a deterministic fake embedder; CI downloads no model):
+
+```powershell
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r requirements-embeddings.txt -c constraints.txt -c constraints-embeddings.txt
+```
+
+`cu124` matches an NVIDIA driver with CUDA 12.4+ support (verified: RTX 4060
+Laptop, driver 555.97); use `/whl/cpu` without a GPU. `constraints-embeddings.txt`
+was resolved on Windows only; on Linux pip adds further packages (`nvidia-*`,
+`triton`) that are not pinned. Without the stack the application still runs;
+embedding and search answer `503 embedding_unavailable`.
+
+Real-model smoke tests (Ukrainian and English queries, normalization, token
+limit, end to end) are separate and skipped by default:
+
+```powershell
+$env:ALNAIR_RUN_MODEL_TESTS = "1"; python -m pytest tests/test_real_model.py -v
+```
+
+Retrieval quality was only checked on a few small examples; there is no
+evaluation dataset or recall measurement yet.
+
 ## Planned capabilities
 
 None of the following is implemented yet:
@@ -545,7 +626,7 @@ None of the following is implemented yet:
 - Document retrieval (storage itself is implemented)
 - OCR for scanned PDFs, and text from headers, footnotes and text boxes
 - Persisting and managing document metadata
-- Embedding generation, vector storage and semantic search
+- Approximate vector indexes, retrieval evaluation (recall@k) and deletion of vectors with documents
 - Hybrid retrieval and reranking
 - Retrieval-augmented generation and question answering with citations
 - Document summarization and comparison
@@ -669,6 +750,10 @@ the application must not be exposed to other machines yet.
 | `ALNAIR_CHUNK_SIZE`                  | `1000`      | Largest chunk, in characters |
 | `ALNAIR_CHUNK_OVERLAP`               | `150`       | Overlap between chunks; below the size |
 | `ALNAIR_DATABASE_URL`                | not set     | `postgresql+psycopg://…`; enables the database features |
+| `ALNAIR_EMBEDDING_MODEL`             | `intfloat/multilingual-e5-small` | Sentence Transformers model (384 dimensions, E5 prefixes are built in) |
+| `ALNAIR_EMBEDDING_MODEL_REVISION`    | pinned commit | Exact model revision; vectors of another one are not mixed |
+| `ALNAIR_EMBEDDING_DEVICE`            | `auto`      | `auto`, `cpu` or `cuda` |
+| `ALNAIR_EMBEDDING_BATCH_SIZE`        | `32`        | Chunks per model call (1-1024) |
 | `ALNAIR_STORAGE_ROOT`                | `data/documents` | Document storage directory |
 | `ALNAIR_STAGING_MAX_AGE_SECONDS`     | `86400`     | Age after which unfinished writes are removed |
 
@@ -749,14 +834,14 @@ Most tests run in-process and need no server, API key or network access. The
 PostgreSQL tests need a server where the user may create databases:
 
 ```powershell
-docker compose up -d
+docker compose up -d --build
 $env:ALNAIR_TEST_DATABASE_URL = "postgresql+psycopg://alnair:<password>@127.0.0.1:5433/postgres"
 python -m pytest
 ```
 
 Each test session creates its own database, migrates it with Alembic and drops
 it afterwards; it never touches the application database. Without the variable
-the PostgreSQL tests are **skipped locally** (about 40 tests, listed by `-ra`)
+the PostgreSQL and pgvector tests are **skipped locally** (listed by `-ra`)
 and **fail in CI**, so they cannot be skipped there. There is no SQLite fallback:
 the schema uses PostgreSQL features (JSONB, check constraints, row locks).
 
@@ -777,8 +862,8 @@ GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on
 pushes and pull requests targeting `main` and `develop`. With Python 3.12, on
 both Ubuntu and Windows, it installs `requirements-dev.txt` with
 `constraints.txt`, then runs `pip check`, the Ruff lint and format checks, and
-the test suite. Each job first starts a PostgreSQL server (a Docker container
-on Ubuntu, the server preinstalled on the runner on Windows) with a throwaway
+the test suite. Each job first starts a PostgreSQL server with pgvector (a Docker
+container on Ubuntu, the preinstalled server plus a pgvector build on Windows) with a throwaway
 test password. A failure on one system does not cancel the other. It uses no
 secrets and deploys nothing.
 
@@ -801,7 +886,8 @@ secrets and deploys nothing.
 - **The database is a local development setup:** one user, no authentication,
   no deletion endpoint, no backup or retention, sync access with a small pool.
   The file and the database can disagree after a crash or manual deletion (see
-  Database). Chunks are character-based and are not embedded or searchable yet.
+  Database). Chunks are character-based; embeddings and semantic search are described under
+  Embeddings and semantic search.
 - **Text extraction is best effort.** No OCR; no CPU time limit or process
   isolation for parsing (a crafted document can keep a worker busy); results
   are not stored; mixed PDFs whose scanned pages have no text are reported as
@@ -823,8 +909,8 @@ Do not expose this application to untrusted networks in its current state.
 3. PDF and DOCX parsing
 4. Document metadata and database integration
 5. Text preprocessing and chunking
-6. Embedding generation
-7. Vector search
+6. Embedding generation (MVP implemented)
+7. Vector search (MVP: exact cosine search implemented)
 8. Hybrid retrieval and reranking
 9. RAG pipeline and source citations
 10. Advanced document intelligence

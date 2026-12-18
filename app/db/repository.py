@@ -2,13 +2,21 @@
 
 import uuid
 from collections.abc import Sequence
+from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import Row, delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.chunking.base import ChunkDraft
-from app.db.models import Chunk, Document, Extraction
+from app.db.models import (
+    Chunk,
+    ChunkEmbedding,
+    Document,
+    DocumentEmbedding,
+    Extraction,
+)
+from app.embedding.base import EmbeddingConfig
 from app.schemas.documents import DocumentMetadata
 from app.schemas.extraction import ExtractedText
 
@@ -99,6 +107,12 @@ def replace_chunks(
     signature: str,
 ) -> None:
     """Store exactly ``drafts`` as the document's chunks, in one transaction."""
+    # Vectors belong to the old chunks and are stale as soon as these change.
+    session.execute(
+        delete(DocumentEmbedding).where(
+            DocumentEmbedding.document_id == extraction.document_id
+        )
+    )
     session.execute(delete(Chunk).where(Chunk.document_id == extraction.document_id))
     session.add_all(
         Chunk(
@@ -124,5 +138,143 @@ def list_chunks(session: Session, document_id: uuid.UUID) -> list[Chunk]:
             select(Chunk)
             .where(Chunk.document_id == document_id)
             .order_by(Chunk.chunk_index)
+        )
+    )
+
+
+def chunk_texts(session: Session, document_id: uuid.UUID) -> list[tuple[int, str]]:
+    """``(chunk id, text)`` of a document in chunk order."""
+    rows = session.execute(
+        select(Chunk.id, Chunk.text)
+        .where(Chunk.document_id == document_id)
+        .order_by(Chunk.chunk_index)
+    )
+    return [(row[0], row[1]) for row in rows]
+
+
+def get_document_embedding(
+    session: Session, document_id: uuid.UUID
+) -> DocumentEmbedding | None:
+    return session.get(DocumentEmbedding, document_id)
+
+
+def replace_embeddings(
+    session: Session,
+    document_id: uuid.UUID,
+    *,
+    config: EmbeddingConfig,
+    chunked_with: str,
+    chunk_ids: Sequence[int],
+    vectors: Sequence[Sequence[float]],
+) -> None:
+    """Store exactly these vectors for the document, replacing any older ones."""
+    session.execute(
+        delete(DocumentEmbedding).where(DocumentEmbedding.document_id == document_id)
+    )  # cascades to the old vectors
+    session.add(
+        DocumentEmbedding(
+            document_id=document_id,
+            model_name=config.model_name,
+            model_revision=config.revision,
+            dimension=config.dimension,
+            config_signature=config.signature,
+            chunked_with=chunked_with,
+            chunk_count=len(chunk_ids),
+        )
+    )
+    session.flush()
+    session.add_all(
+        ChunkEmbedding(
+            chunk_id=chunk_id, document_id=document_id, embedding=list(vector)
+        )
+        for chunk_id, vector in zip(chunk_ids, vectors, strict=True)
+    )
+    session.flush()
+
+
+def count_embeddings(session: Session, document_id: uuid.UUID) -> int:
+    return (
+        session.scalar(
+            select(func.count())
+            .select_from(ChunkEmbedding)
+            .where(ChunkEmbedding.document_id == document_id)
+        )
+        or 0
+    )
+
+
+_SEARCH = text(
+    """
+    SELECT c.document_id, d.filename, c.chunk_index, c.text,
+           c.page_start, c.page_end, c.headings, c.block_start, c.block_end,
+           1 - (ce.embedding <=> CAST(:query AS vector)) AS score
+    FROM chunk_embeddings ce
+    JOIN chunks c ON c.id = ce.chunk_id
+    JOIN document_embeddings de ON de.document_id = c.document_id
+    JOIN extractions e ON e.document_id = c.document_id
+    JOIN documents d ON d.id = c.document_id
+    WHERE de.config_signature = :signature
+      AND de.chunked_with = e.chunked_with
+      AND (CAST(:document_id AS uuid) IS NULL
+           OR c.document_id = CAST(:document_id AS uuid))
+    ORDER BY ce.embedding <=> CAST(:query AS vector), c.document_id, c.chunk_index
+    LIMIT :limit
+    """
+)
+
+
+def search_chunks(
+    session: Session,
+    *,
+    query_vector: Sequence[float],
+    signature: str,
+    top_k: int,
+    document_id: uuid.UUID | None,
+) -> list[Row[Any]]:
+    """Exact cosine search over vectors that match the model and the chunking."""
+    vector = "[" + ",".join(repr(float(x)) for x in query_vector) + "]"
+    result = session.execute(
+        _SEARCH,
+        {
+            "query": vector,
+            "signature": signature,
+            "document_id": str(document_id) if document_id else None,
+            "limit": top_k,
+        },
+    )
+    return list(result)
+
+
+def count_indexed_documents(session: Session, signature: str) -> int:
+    """Documents whose vectors are current for this model and their chunks."""
+    return (
+        session.scalar(
+            text(
+                """
+            SELECT count(*) FROM document_embeddings de
+            JOIN extractions e ON e.document_id = de.document_id
+            WHERE de.config_signature = :signature AND de.chunked_with = e.chunked_with
+            """
+            ),
+            {"signature": signature},
+        )
+        or 0
+    )
+
+
+def has_current_embeddings(
+    session: Session, document_id: uuid.UUID, signature: str
+) -> bool:
+    return bool(
+        session.scalar(
+            text(
+                """
+                SELECT count(*) FROM document_embeddings de
+                JOIN extractions e ON e.document_id = de.document_id
+                WHERE de.document_id = :d AND de.config_signature = :signature
+                  AND de.chunked_with = e.chunked_with
+                """
+            ),
+            {"d": document_id, "signature": signature},
         )
     )
