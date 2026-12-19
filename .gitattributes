@@ -8,3 +8,6 @@
 .gitignore text eol=lf
 .gitattributes text eol=lf
 .env.example text eol=lf
+
+# Frozen evaluation datasets are hashed byte for byte (eval/datasets/*/manifest.json).
+eval/datasets/** text eol=lf
