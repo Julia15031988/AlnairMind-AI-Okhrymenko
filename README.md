@@ -626,7 +626,7 @@ None of the following is implemented yet:
 - Document retrieval (storage itself is implemented)
 - OCR for scanned PDFs, and text from headers, footnotes and text boxes
 - Persisting and managing document metadata
-- Approximate vector indexes, retrieval evaluation (recall@k) and deletion of vectors with documents
+- Approximate vector indexes, a held-out retrieval measurement (the development baseline exists, see [Retrieval evaluation](#retrieval-evaluation-phase-81)) and deletion of vectors with documents
 - Hybrid retrieval and reranking
 - Retrieval-augmented generation and question answering with citations
 - Document summarization and comparison
@@ -845,6 +845,20 @@ the PostgreSQL and pgvector tests are **skipped locally** (listed by `-ra`)
 and **fail in CI**, so they cannot be skipped there. There is no SQLite fallback:
 the schema uses PostgreSQL features (JSONB, check constraints, row locks).
 
+## Retrieval evaluation (Phase 8.1)
+
+[`eval/`](eval/README.md) holds a reproducible protocol for measuring retrieval
+quality: a frozen synthetic dataset (24 Ukrainian and English PDF and DOCX
+documents, 75 chunks, 60 development and 60 held-out queries with manually
+reviewable evidence annotations), Recall@1/5/10, Hit Rate@1/5/10, MRR@10, nDCG@10,
+latency p50/p95, and a runner for the Phase 7 search. It is a development tool,
+not part of the API. The Phase 7 baseline was measured on the development split (Recall@1 0.667,
+Recall@10 0.922, MRR@10 0.770, nDCG@10 0.804; see
+[the report](eval/reports/baseline-v1-dev-semantic-phase7.md)); the held-out split has
+not been run. The offline tests (`tests/test_eval_*.py`) run with the
+normal test suite. Limitations, notably the small corpus, are listed in
+[eval/README.md](eval/README.md#limitations).
+
 ## Linting and formatting
 
 ```powershell
@@ -911,7 +925,7 @@ Do not expose this application to untrusted networks in its current state.
 5. Text preprocessing and chunking
 6. Embedding generation (MVP implemented)
 7. Vector search (MVP: exact cosine search implemented)
-8. Hybrid retrieval and reranking
+8. Hybrid retrieval and reranking (8.1: evaluation protocol, dataset and development baseline implemented)
 9. RAG pipeline and source citations
 10. Advanced document intelligence
 11. Evaluation, benchmarking and research

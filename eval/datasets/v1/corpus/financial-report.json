@@ -1,0 +1,282 @@
+{
+  "topic": "financial-report",
+  "documents": [
+    {
+      "key": "uk-pdf-quarterly-report",
+      "language": "uk",
+      "format": "pdf",
+      "title": "Звіт ТОВ «Дніпро Агро» за третій квартал 2024 року",
+      "sections": [
+        {
+          "heading": "1. Основні показники",
+          "paragraphs": [
+            "Виручка ТОВ «Дніпро Агро» за третій квартал 2024 року становила 84,2 мільйона гривень, що на 12 відсотків більше, ніж за аналогічний період минулого року. Чистий прибуток склав 9,6 мільйона гривень."
+          ]
+        },
+        {
+          "heading": "2. Витрати та інвестиції",
+          "paragraphs": [
+            "Операційні витрати зросли до 61,5 мільйона гривень через подорожчання палива та добрив. Капітальні інвестиції у квартал становили 7,3 мільйона гривень і були спрямовані на придбання двох зернозбиральних комбайнів."
+          ]
+        },
+        {
+          "heading": "3. Персонал",
+          "paragraphs": [
+            "Середньооблікова чисельність працівників на кінець кварталу склала 214 осіб, з яких 58 — сезонні працівники. Плинність кадрів за квартал становила 3 відсотки."
+          ]
+        },
+        {
+          "heading": "4. Ризики",
+          "paragraphs": [
+            "Основними ризиками залишаються нестабільні погодні умови та коливання закупівельних цін на зерно. Борговий тягар компанії складає 31 мільйон гривень, а найближчий платіж за кредитом очікується в листопаді."
+          ]
+        },
+        {
+          "heading": "5. Прогноз",
+          "paragraphs": [
+            "Керівництво очікує, що виручка за четвертий квартал становитиме близько 70 мільйонів гривень. За підсумками року планується чистий прибуток не менше 28 мільйонів гривень."
+          ]
+        },
+        {
+          "heading": "6. Структура виручки",
+          "paragraphs": [
+            "Рослинництво забезпечило 71 відсоток виручки, тваринництво — 21 відсоток, а послуги зберігання зерна — 8 відсотків. Експорт становив 38 відсотків від загальної виручки, переважно до країн Європейського Союзу."
+          ]
+        },
+        {
+          "heading": "7. Основні події кварталу",
+          "paragraphs": [
+            "У липні компанія завершила збір ранніх зернових із середньою врожайністю 5,8 тонни з гектара. У серпні було введено в експлуатацію нове зерносховище на 12 000 тонн. У вересні підписано довгостроковий контракт на постачання соняшнику."
+          ]
+        },
+        {
+          "heading": "8. Дивіденди та кредити",
+          "paragraphs": [
+            "Збори учасників рекомендували не виплачувати дивіденди за результатами кварталу та спрямувати прибуток на погашення кредитів. Середня відсоткова ставка за кредитами складає 14 відсотків річних."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "uk-docx-school-budget",
+      "language": "uk",
+      "format": "docx",
+      "title": "Кошторис проєкту «Цифрова школа» на 2025 рік",
+      "sections": [
+        {
+          "heading": "1. Опис проєкту",
+          "paragraphs": [
+            "Проєкт «Цифрова школа» передбачає оснащення комп'ютерного класу, підключення до швидкісного інтернету та навчання вчителів. Загальний бюджет проєкту становить 1 250 000 гривень, з яких 70 відсотків надає міський бюджет."
+          ]
+        },
+        {
+          "heading": "2. Структура витрат",
+          "paragraphs": [
+            "Витрати проєкту розподілені за статтями, наведеними в таблиці."
+          ],
+          "table": [
+            [
+              "Стаття витрат",
+              "Сума, грн"
+            ],
+            [
+              "Комп'ютери та планшети",
+              "620 000"
+            ],
+            [
+              "Мережеве обладнання",
+              "180 000"
+            ],
+            [
+              "Навчання вчителів",
+              "240 000"
+            ],
+            [
+              "Адміністрування проєкту",
+              "95 000"
+            ],
+            [
+              "Резерв на непередбачені витрати",
+              "115 000"
+            ]
+          ]
+        },
+        {
+          "heading": "3. Етапи реалізації",
+          "paragraphs": [
+            "Закупівля обладнання проводиться у січні та лютому. Навчання вчителів триває з березня по травень, а підсумкова оцінка результатів проєкту — у червні."
+          ]
+        },
+        {
+          "heading": "4. Показники результату",
+          "paragraphs": [
+            "До кінця проєкту 90 відсотків вчителів школи мають пройти курс цифрових навичок. Очікується, що кількість учнів, які користуються електронним щоденником, зросте до 95 відсотків."
+          ]
+        },
+        {
+          "heading": "5. Контроль",
+          "paragraphs": [
+            "Звіт про використання коштів подається міській раді щоквартально. Невикористаний резерв повертається до міського бюджету до 31 грудня."
+          ]
+        },
+        {
+          "heading": "6. Закупівлі",
+          "paragraphs": [
+            "Закупівлі проводяться через електронну систему публічних закупівель. Для обладнання вартістю понад 200 000 гривень оголошується відкрита процедура, а для менших сум — спрощена. До участі допускаються постачальники з гарантійним терміном не менше 24 місяців."
+          ]
+        },
+        {
+          "heading": "7. Ризики проєкту",
+          "paragraphs": [
+            "Основні ризики — затримки постачання обладнання та недостатня кваліфікація вчителів. Для зменшення ризиків передбачено два пробні уроки і резервного постачальника мережевого обладнання."
+          ]
+        },
+        {
+          "heading": "8. Партнери",
+          "paragraphs": [
+            "Навчання вчителів проводить обласний центр підвищення кваліфікації, а технічну підтримку в перший рік безкоштовно надає місцева ІТ-компанія «Дельта Мережі»."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-pdf-annual-report",
+      "language": "en",
+      "format": "pdf",
+      "title": "Lakeside Energy plc: Annual Report 2024 (Summary)",
+      "sections": [
+        {
+          "heading": "1. Financial highlights",
+          "paragraphs": [
+            "Lakeside Energy plc reported revenue of 412 million pounds for 2024, an increase of 8 percent on the previous year. Net profit was 37 million pounds, and the board proposes a dividend of 12 pence per share."
+          ]
+        },
+        {
+          "heading": "2. Investment",
+          "paragraphs": [
+            "Capital expenditure totalled 96 million pounds, mostly for the construction of the Alder Bay wind farm, which will add 180 megawatts of capacity when it is completed in 2026."
+          ]
+        },
+        {
+          "heading": "3. People",
+          "paragraphs": [
+            "At the end of the year the group employed 1,350 people, compared with 1,240 a year earlier. Voluntary staff turnover was 7 percent."
+          ]
+        },
+        {
+          "heading": "4. Risks",
+          "paragraphs": [
+            "The main risks are volatile wholesale electricity prices, delays in grid connection and changes in government subsidy schemes. The group's net debt was 520 million pounds, equal to 2.9 times annual operating profit."
+          ]
+        },
+        {
+          "heading": "5. Outlook",
+          "paragraphs": [
+            "For 2025, management expects revenue growth of 5 to 7 percent and capital expenditure of about 110 million pounds. No major acquisitions are planned."
+          ]
+        },
+        {
+          "heading": "6. Segment results",
+          "paragraphs": [
+            "The onshore wind division contributed 58 percent of operating profit, solar 27 percent and gas-fired generation 15 percent. Average availability of wind turbines was 96.4 percent."
+          ]
+        },
+        {
+          "heading": "7. Dividends and capital",
+          "paragraphs": [
+            "The board proposes a final dividend of 8 pence per share, to be paid on 20 June, bringing the total for the year to 12 pence. The company bought back 1.2 million shares during the year at an average price of 4.35 pounds."
+          ]
+        },
+        {
+          "heading": "8. Sustainability",
+          "paragraphs": [
+            "Group carbon emissions fell by 14 percent compared with 2023. The company has committed to reach net zero for its own operations by 2035 and has set targets verified by an independent body."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-docx-investor-update",
+      "language": "en",
+      "format": "docx",
+      "title": "Pixelforge Games: Q3 2024 Investor Update",
+      "sections": [
+        {
+          "heading": "1. Highlights",
+          "paragraphs": [
+            "Pixelforge Games generated 18.4 million dollars of revenue in the third quarter, up 22 percent year over year, driven by the launch of the mobile title Starhollow. The company reached its first quarterly net profit of 1.1 million dollars."
+          ]
+        },
+        {
+          "heading": "2. Key metrics",
+          "paragraphs": [
+            "The table compares the main metrics with the same quarter of last year."
+          ],
+          "table": [
+            [
+              "Metric",
+              "Q3 2024",
+              "Q3 2023"
+            ],
+            [
+              "Revenue (USD million)",
+              "18.4",
+              "15.1"
+            ],
+            [
+              "Monthly active users (million)",
+              "3.2",
+              "2.4"
+            ],
+            [
+              "Net profit (USD million)",
+              "1.1",
+              "-2.7"
+            ],
+            [
+              "Employees",
+              "162",
+              "148"
+            ]
+          ]
+        },
+        {
+          "heading": "3. Costs and cash",
+          "paragraphs": [
+            "Operating expenses were 14.9 million dollars. Marketing spend rose to 5.2 million dollars because of the Starhollow launch campaign. Cash at the end of the quarter was 21 million dollars, enough for about 30 months at the current burn rate."
+          ]
+        },
+        {
+          "heading": "4. Risks",
+          "paragraphs": [
+            "Pixelforge depends on two app stores for most of its revenue, and changes to their fees or privacy rules could reduce margins. Player retention after day 30 remains below the company's target of 12 percent."
+          ]
+        },
+        {
+          "heading": "5. Guidance",
+          "paragraphs": [
+            "For the fourth quarter, management guides revenue of 19 to 21 million dollars. A second title is scheduled for a soft launch in January."
+          ]
+        },
+        {
+          "heading": "6. Product update",
+          "paragraphs": [
+            "Starhollow reached 5 million downloads within six weeks of launch and an average session length of 19 minutes. The studio released a seasonal update in September that increased spending per paying user by 9 percent."
+          ]
+        },
+        {
+          "heading": "7. Team",
+          "paragraphs": [
+            "Pixelforge hired 14 people during the quarter, mostly engineers and data analysts. The chief technology officer, Marta Lindqvist, joined from a larger studio in August."
+          ]
+        },
+        {
+          "heading": "8. Share information",
+          "paragraphs": [
+            "The company has 41.5 million shares outstanding. The board approved a share repurchase programme of up to 2 million dollars, to be completed by the end of the second quarter of next year."
+          ]
+        }
+      ]
+    }
+  ]
+}

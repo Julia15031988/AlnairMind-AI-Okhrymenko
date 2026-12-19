@@ -152,6 +152,12 @@ deletion yet).
 
 ## Phase 8: Hybrid retrieval and reranking
 
+**Status: 8.1 implemented** (`eval/`: frozen synthetic dataset v1 with 24
+documents and 120 queries, metrics, resolver, runner and offline tests). Not
+done: a held-out measurement, keyword search, fusion and reranking (8.2). The
+Phase 7 development baseline is measured (`eval/reports/`). The 75-chunk corpus is small; see
+`eval/README.md`.
+
 - **Purpose:** improve relevance beyond vector similarity.
 - **Deliverables:** keyword search, result fusion, optional reranker.
 - **Dependencies:** Phase 7.

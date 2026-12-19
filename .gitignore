@@ -18,6 +18,9 @@ data/
 # PyCharm
 .idea/
 
+# Evaluation run results (eval/README.md)
+eval/runs/
+
 # Testing
 .pytest_cache/
 .coverage

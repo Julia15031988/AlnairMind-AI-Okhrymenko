@@ -1,0 +1,260 @@
+{
+  "topic": "security-policy",
+  "documents": [
+    {
+      "key": "uk-pdf-password-policy",
+      "language": "uk",
+      "format": "pdf",
+      "title": "Політика управління паролями ТОВ «Орбіта Дата»",
+      "sections": [
+        {
+          "heading": "1. Загальні положення",
+          "paragraphs": [
+            "Ця політика поширюється на всіх працівників ТОВ «Орбіта Дата» та підрядників, які мають доступ до корпоративних облікових записів. Відповідальним за виконання політики є керівник служби інформаційної безпеки."
+          ]
+        },
+        {
+          "heading": "2. Вимоги до паролів",
+          "paragraphs": [
+            "Мінімальна довжина пароля становить 14 символів. Пароль повинен містити великі та малі літери, цифри і принаймні один спеціальний символ. Заборонено використовувати імена, дати народження та слова зі словника.",
+            "Паролі потрібно змінювати кожні 90 днів. Новий пароль не повинен збігатися з жодним із останніх 12 попередніх паролів."
+          ]
+        },
+        {
+          "heading": "3. Багатофакторна автентифікація",
+          "paragraphs": [
+            "Багатофакторна автентифікація обов'язкова для віддаленого доступу, поштової системи та адміністративних панелей. Як другий фактор дозволено застосунок-генератор кодів або апаратний ключ; SMS-повідомлення не допускаються."
+          ]
+        },
+        {
+          "heading": "4. Блокування облікових записів",
+          "paragraphs": [
+            "Після п'яти невдалих спроб входу поспіль обліковий запис блокується на 30 хвилин. Розблокувати його раніше може лише служба підтримки після підтвердження особи працівника."
+          ]
+        },
+        {
+          "heading": "5. Зберігання паролів",
+          "paragraphs": [
+            "Користувачам рекомендовано зберігати паролі в корпоративному менеджері паролів. Записувати паролі на папері або в незахищених файлах заборонено, а порушення розглядається як дисциплінарний проступок."
+          ]
+        },
+        {
+          "heading": "6. Скидання паролів",
+          "paragraphs": [
+            "Працівник може самостійно скинути пароль через корпоративний портал, підтвердивши особу кодом із застосунку. Для адміністративних облікових записів скидання виконує лише служба безпеки після особистої перевірки документів. Тимчасовий пароль дійсний 24 години."
+          ]
+        },
+        {
+          "heading": "7. Службові облікові записи",
+          "paragraphs": [
+            "Паролі службових облікових записів повинні мати довжину не менше 24 символів і зберігатися в захищеному сховищі секретів. Їх змінюють раз на 180 днів та негайно після звільнення будь-якого працівника, який мав до них доступ."
+          ]
+        },
+        {
+          "heading": "8. Навчання і контроль",
+          "paragraphs": [
+            "Усі працівники проходять навчання з інформаційної безпеки при прийнятті на роботу та щороку. Служба безпеки двічі на рік перевіряє паролі на стійкість і надсилає звіт керівництву."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "uk-docx-backup-policy",
+      "language": "uk",
+      "format": "docx",
+      "title": "Політика резервного копіювання даних ТОВ «Меридіан Фінанс»",
+      "sections": [
+        {
+          "heading": "1. Мета",
+          "paragraphs": [
+            "Політика визначає порядок створення, зберігання та перевірки резервних копій даних, щоб ТОВ «Меридіан Фінанс» могло відновити роботу після збою або втрати даних."
+          ]
+        },
+        {
+          "heading": "2. Періодичність копіювання",
+          "paragraphs": [
+            "Повні резервні копії баз даних створюються щотижня в ніч із суботи на неділю. Інкрементні копії створюються щодня о 02:00. Журнали транзакцій копіюються кожні 15 хвилин."
+          ]
+        },
+        {
+          "heading": "3. Строки зберігання",
+          "paragraphs": [
+            "Строк і місце зберігання залежать від типу резервної копії."
+          ],
+          "table": [
+            [
+              "Тип копії",
+              "Строк зберігання",
+              "Місце зберігання"
+            ],
+            [
+              "Щоденна",
+              "35 днів",
+              "Локальне сховище"
+            ],
+            [
+              "Щотижнева",
+              "12 тижнів",
+              "Хмарне сховище"
+            ],
+            [
+              "Щорічна",
+              "7 років",
+              "Автономний архів"
+            ]
+          ]
+        },
+        {
+          "heading": "4. Цілі відновлення",
+          "paragraphs": [
+            "Допустимий час відновлення критичних систем (RTO) становить 4 години, а допустима втрата даних (RPO) — 15 хвилин. Для некритичних систем RTO становить 2 робочі дні."
+          ]
+        },
+        {
+          "heading": "5. Перевірка та захист копій",
+          "paragraphs": [
+            "Відновлення з копій тестується щокварталу на окремому стенді. Результати тесту фіксуються в журналі, а виявлені помилки усуваються протягом 10 робочих днів.",
+            "Усі резервні копії шифруються алгоритмом AES-256, а ключі шифрування зберігаються окремо від копій."
+          ]
+        },
+        {
+          "heading": "6. Відповідальність",
+          "paragraphs": [
+            "Адміністратор баз даних відповідає за створення копій, а керівник ІТ-відділу — за щорічний перегляд політики. Про збій резервного копіювання адміністратор повідомляє керівника протягом двох годин."
+          ]
+        },
+        {
+          "heading": "7. Копіювання робочих станцій",
+          "paragraphs": [
+            "Дані на ноутбуках працівників копіюються у хмарне сховище щодня після 20:00 за наявності підключення до мережі. Обсяг особистих даних, що копіюється, не може перевищувати 50 гігабайтів на працівника. Файли з розширеннями .mp3 та .avi до копіювання не включаються."
+          ]
+        },
+        {
+          "heading": "8. Утилізація носіїв",
+          "paragraphs": [
+            "Носії інформації з резервними копіями, що виведені з експлуатації, знищуються механічно за участі комісії. Факт знищення оформлюється актом, який зберігається три роки."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-pdf-incident-response",
+      "language": "en",
+      "format": "pdf",
+      "title": "Incident Response Policy of Kestrel Analytics",
+      "sections": [
+        {
+          "heading": "1. Purpose and scope",
+          "paragraphs": [
+            "This policy sets out how Kestrel Analytics detects, reports and handles information security incidents. It applies to all employees, contractors and systems that process company or customer data."
+          ]
+        },
+        {
+          "heading": "2. Reporting",
+          "paragraphs": [
+            "Any employee who suspects an incident must report it to the security desk within one hour of noticing it. Reports can be made by phone, by email or through the internal ticket portal. Staff must not attempt to investigate on their own."
+          ]
+        },
+        {
+          "heading": "3. Severity levels",
+          "paragraphs": [
+            "Incidents are classified as Severity 1 (data breach or system outage affecting customers), Severity 2 (contained malware or unauthorised access) or Severity 3 (policy violations without data loss). The security lead assigns the level within 30 minutes of the report."
+          ]
+        },
+        {
+          "heading": "4. Response targets",
+          "paragraphs": [
+            "For a Severity 1 incident, the response team must start containment within 15 minutes and give the executive board a first status report within two hours. Severity 2 incidents must be contained within one business day."
+          ]
+        },
+        {
+          "heading": "5. Notification",
+          "paragraphs": [
+            "If personal data is affected, the data protection officer notifies the supervisory authority within 72 hours of becoming aware of the breach. Affected customers are informed without undue delay when the breach is likely to put them at high risk."
+          ]
+        },
+        {
+          "heading": "6. Review",
+          "paragraphs": [
+            "After every Severity 1 or 2 incident, a post-incident review is held within five business days. Its findings and corrective actions are recorded in the incident register, which is kept for six years."
+          ]
+        },
+        {
+          "heading": "7. Roles",
+          "paragraphs": [
+            "The incident commander, appointed by the security lead, coordinates the response and makes decisions about containment. The communications officer prepares messages for staff and customers. A scribe records all actions in the incident log with timestamps."
+          ]
+        },
+        {
+          "heading": "8. Evidence handling",
+          "paragraphs": [
+            "Evidence such as disk images and log files must be preserved in read-only form and stored on an encrypted drive in the security office. Every transfer of evidence must be recorded in a chain-of-custody form."
+          ]
+        },
+        {
+          "heading": "9. Exercises",
+          "paragraphs": [
+            "The response team runs a tabletop exercise twice a year and a full technical simulation once a year. Lessons from exercises are added to the playbooks within 30 days."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-docx-vpn-policy",
+      "language": "en",
+      "format": "docx",
+      "title": "Remote Access and VPN Policy of Lumen Retail Group",
+      "sections": [
+        {
+          "heading": "1. Overview",
+          "paragraphs": [
+            "Lumen Retail Group allows employees to connect to internal systems from outside the office only through the company VPN. Personal devices may not connect unless they are enrolled in device management."
+          ]
+        },
+        {
+          "heading": "2. Authentication",
+          "paragraphs": [
+            "Every VPN login requires a password and a hardware security key. Shared accounts are prohibited, and each user may have at most two simultaneous VPN sessions."
+          ]
+        },
+        {
+          "heading": "3. Session limits",
+          "paragraphs": [
+            "A VPN session ends automatically after 30 minutes of inactivity and may not last longer than 12 hours. Users must sign in again after a session expires."
+          ]
+        },
+        {
+          "heading": "4. Device requirements",
+          "paragraphs": [
+            "Devices must run a supported operating system, have full-disk encryption turned on and have security updates installed within 14 days of release. Non-compliant devices are blocked from the VPN until they are fixed."
+          ]
+        },
+        {
+          "heading": "5. Logging and exceptions",
+          "paragraphs": [
+            "VPN connection logs record the user, the source address and the time of each connection. The logs are retained for 13 months and reviewed monthly by the security team.",
+            "Requests for exceptions must be approved in writing by the head of IT and expire after six months unless renewed."
+          ]
+        },
+        {
+          "heading": "6. Roles and responsibilities",
+          "paragraphs": [
+            "The IT service desk issues security keys and enrols devices. Line managers confirm that remote work is needed for the employee's role. Employees must report a lost or stolen security key within four hours."
+          ]
+        },
+        {
+          "heading": "7. Prohibited activities",
+          "paragraphs": [
+            "Users must not share VPN credentials, install unapproved remote desktop software or route personal traffic through the company VPN. Split tunnelling is disabled for all devices."
+          ]
+        },
+        {
+          "heading": "8. Contractors",
+          "paragraphs": [
+            "Contractors receive VPN access only for the length of their contract, limited to the systems named in their access request. Their accounts are reviewed every 90 days and removed when the work is finished."
+          ]
+        }
+      ]
+    }
+  ]
+}

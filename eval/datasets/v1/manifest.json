@@ -1,0 +1,148 @@
+{
+  "counts": {
+    "documents": 24,
+    "queries_dev": 60,
+    "queries_heldout": 60
+  },
+  "dataset_sha256": "d5ea5ba2570c27090e86729b7b2f018329ab7d24c80f893700567bd276dcde32",
+  "dataset_version": "v1",
+  "documents": {
+    "en-docx-expense-policy": {
+      "filename": "en-docx-expense-policy.docx",
+      "sha256": "f9c8751d76a6abd6cc3c9eb317aa33d03468762408dc765c94183e87986f3505",
+      "size_bytes": 4576
+    },
+    "en-docx-grant-guidelines": {
+      "filename": "en-docx-grant-guidelines.docx",
+      "sha256": "317b7be9839cb8aea2863136223f8e591f915b138d2b9dd737e00ba5763e6fc2",
+      "size_bytes": 4410
+    },
+    "en-docx-inverter-guide": {
+      "filename": "en-docx-inverter-guide.docx",
+      "sha256": "bf20150da485ebb406e7fe699cd55a33fe848e47bd7d95231b2498e826b6266b",
+      "size_bytes": 4954
+    },
+    "en-docx-investor-update": {
+      "filename": "en-docx-investor-update.docx",
+      "sha256": "df3e45b763f6563900cebf60cead47e37ee27bd5ab35a2876dda6e6508e0630c",
+      "size_bytes": 5255
+    },
+    "en-docx-it-support-agreement": {
+      "filename": "en-docx-it-support-agreement.docx",
+      "sha256": "e4699b65e3b63a8a65c46efac7c009cea12e2b4e5b4fe6bdbe70117b2596d809",
+      "size_bytes": 6054
+    },
+    "en-docx-vpn-policy": {
+      "filename": "en-docx-vpn-policy.docx",
+      "sha256": "0b5946b4f08dcd98eefc5b32ee9712d56d1ec847fb84cc005d83fd62a0e67504",
+      "size_bytes": 4283
+    },
+    "en-pdf-annual-report": {
+      "filename": "en-pdf-annual-report.pdf",
+      "sha256": "c6de62d242071bf202247290486e91af85c259993d8cfe8f63faba62d487040e",
+      "size_bytes": 9532
+    },
+    "en-pdf-freight-agreement": {
+      "filename": "en-pdf-freight-agreement.pdf",
+      "sha256": "1cb78f376dd18c17f8b8f2946f938f97b38e8fafbffa44c69bd630fb6774758b",
+      "size_bytes": 15115
+    },
+    "en-pdf-incident-response": {
+      "filename": "en-pdf-incident-response.pdf",
+      "sha256": "907cb111cb8238015bdb7708a7e2e6e08e353320a0e8d1d63fb70007e33171d0",
+      "size_bytes": 11776
+    },
+    "en-pdf-leave-handbook": {
+      "filename": "en-pdf-leave-handbook.pdf",
+      "sha256": "3337803be0e42deefaeba39fb335867eec3e964a031060191f3cb8048dd6e110",
+      "size_bytes": 10754
+    },
+    "en-pdf-privacy-notice": {
+      "filename": "en-pdf-privacy-notice.pdf",
+      "sha256": "c62fa2947cc86e188ec03bc34019768ed044237c08e17b2d483c9eff880963d4",
+      "size_bytes": 10265
+    },
+    "en-pdf-router-spec": {
+      "filename": "en-pdf-router-spec.pdf",
+      "sha256": "67c8c71c9643cf09df2e8e366a2c2ff4b1311dcfc86b728b632284c7a5ef92ba",
+      "size_bytes": 12178
+    },
+    "uk-docx-backup-policy": {
+      "filename": "uk-docx-backup-policy.docx",
+      "sha256": "d5936d33a00a855664448bd35fe007eb2b4b90b60b1615867b3a75b8b0350923",
+      "size_bytes": 6626
+    },
+    "uk-docx-it-support-agreement": {
+      "filename": "uk-docx-it-support-agreement.docx",
+      "sha256": "e7447d16a42fb284bb0cf5c69d4eef9341c730c617137c23789d2d1d0a8aaf4c",
+      "size_bytes": 9014
+    },
+    "uk-docx-remote-work-rules": {
+      "filename": "uk-docx-remote-work-rules.docx",
+      "sha256": "82f0b6ded2601d06adb6edf81b1131e7d69c94bb3df301647aead3f8d9b3e6f1",
+      "size_bytes": 5484
+    },
+    "uk-docx-school-budget": {
+      "filename": "uk-docx-school-budget.docx",
+      "sha256": "90ef1700432fbd663f79022e6829e53db381bc42f491f16bd7e3e663f5527f0c",
+      "size_bytes": 6387
+    },
+    "uk-docx-subsidy-regulation": {
+      "filename": "uk-docx-subsidy-regulation.docx",
+      "sha256": "63a6faab60d2edf931ae5b5d0b489c54d5d76019b5768f106aedd978fa5301be",
+      "size_bytes": 5414
+    },
+    "uk-docx-temperature-sensor": {
+      "filename": "uk-docx-temperature-sensor.docx",
+      "sha256": "9b0d47fdc8d7530296981936620ad3d245c53c30d9973fa536abb00710fcc486",
+      "size_bytes": 6869
+    },
+    "uk-pdf-leave-regulation": {
+      "filename": "uk-pdf-leave-regulation.pdf",
+      "sha256": "cb405075c47843f6c7f8bc2205a7cdcde8772f3703d46811307879235fc8c43b",
+      "size_bytes": 11513
+    },
+    "uk-pdf-library-rules": {
+      "filename": "uk-pdf-library-rules.pdf",
+      "sha256": "1aeadae2eef9b2d196d7443e47f73e2f698d5e0f19937c4860e3a6c35eb0081e",
+      "size_bytes": 9602
+    },
+    "uk-pdf-logistics-agreement": {
+      "filename": "uk-pdf-logistics-agreement.pdf",
+      "sha256": "0b13f4fca1e3019947ee502b03e6cf030e8f95db6eedbe820bf0d340580e06fa",
+      "size_bytes": 18304
+    },
+    "uk-pdf-password-policy": {
+      "filename": "uk-pdf-password-policy.pdf",
+      "sha256": "a24fb9d8aaca91ae0b5c92284921179f2f8d5173bd2a3f555517d0c0026d1938",
+      "size_bytes": 11208
+    },
+    "uk-pdf-pump-passport": {
+      "filename": "uk-pdf-pump-passport.pdf",
+      "sha256": "5ca765b50e4924ea8b1d5fba5fb37807e0151ae49e7d88dc43d81a5cd719096f",
+      "size_bytes": 11811
+    },
+    "uk-pdf-quarterly-report": {
+      "filename": "uk-pdf-quarterly-report.pdf",
+      "sha256": "7d166b979c25af7f6660f0aa7bde6028b7b812208a7cc7cab959267c83c69dd5",
+      "size_bytes": 10090
+    }
+  },
+  "files": {
+    "corpus/financial-report.json": "c8ac1f9802e4c2301dc57752b1c5f49671a65e7d35842bdde08ef222ed63f654",
+    "corpus/hr-handbook.json": "781dbacf088dce50902dbf0f22542e666baa4a6c7e372ef2968d1d8f0c4848b4",
+    "corpus/public-services.json": "a4d9b7e82499f935dff3d132668d8f538ff8315f2b8c5d853f26863b10e1962e",
+    "corpus/security-policy.json": "ffbaf30ce71ad7a2dd55c757a156eee648d5609739d5bf88fab5fced483442cd",
+    "corpus/service-agreement.json": "f1bb4860af14ed5d2bc45fdd4e62a59038c8975d1c3701940fd5ac406b0f9220",
+    "corpus/technical-spec.json": "2b8f28b0d1499c6a7355f4ed113135fa5749a307e37a5e7a2224bc2ac6cda60f",
+    "queries/dev.jsonl": "4315e29e8a34ebecaa016717b4c522d7950c2bb3c65f4c027d2cf12f5a7c5e2b",
+    "queries/heldout.jsonl": "f1de83863e1f92c02874331e2af0c539dda9205ccc0bf634ec41a7ad66f9a4af"
+  },
+  "pipeline": {
+    "chunk_overlap": 150,
+    "chunk_size": 1000,
+    "chunker_signature": "structure-v1:1000:150",
+    "extractor_version": 1,
+    "max_extracted_characters": 1000000
+  }
+}

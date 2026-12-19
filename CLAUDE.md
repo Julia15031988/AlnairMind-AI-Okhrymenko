@@ -32,6 +32,8 @@ app/
   schemas/extraction.py ExtractedText result model (shared by all formats)
   services/documents.py document identity, SHA-256 and metadata (synchronous)
   errors.py            error schema and error code to HTTP status mapping
+eval/                  retrieval evaluation (Phase 8.1): frozen dataset v1, metrics,
+                       resolver, runner; not imported by app/ (see eval/README.md)
 tests/                 pytest API tests using FastAPI TestClient
 .github/workflows/     CI: pip check, Ruff, pytest (no deployment)
 docs/ROADMAP.md        Proposed phases and acceptance criteria
@@ -145,6 +147,21 @@ passed.
 - Search is exact cosine (`<=>`); adding an approximate index is a decision to
   ask about. Never delete or recreate the `alnair_pgdata` volume without approval.
 - The PostgreSQL image must contain pgvector (`docker/postgres/Dockerfile`).
+
+## Retrieval evaluation
+
+- `eval/` is outside the application: `app/` never imports it. Its dataset
+  versions are immutable (`eval/datasets/<version>/manifest.json` holds the
+  hashes); change a dataset, a chunker or the extractor only as a new version.
+- Annotations name evidence by text, resolved to chunks by `eval/pipeline.py`;
+  never annotate by chunk index. Keep one item per chunk within a query.
+- Development queries are for analysis and tuning. Held-out queries are run
+  rarely, with `--confirm-heldout`, and never used for tuning.
+- Run results (`eval/runs/`) are ignored by Git and never edited. Real-model runs
+  need approval (model download, PostgreSQL). Compare methods only on the same
+  dataset version and pipeline, through the `Retriever` protocol.
+- If a change affects retrieval behaviour (for example deletion filters), repeat
+  the baseline before comparing methods.
 
 ## Text extraction
 

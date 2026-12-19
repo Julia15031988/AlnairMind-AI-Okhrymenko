@@ -1,0 +1,282 @@
+{
+  "topic": "technical-spec",
+  "documents": [
+    {
+      "key": "uk-pdf-pump-passport",
+      "language": "uk",
+      "format": "pdf",
+      "title": "Паспорт відцентрового насоса ВН-40",
+      "sections": [
+        {
+          "heading": "1. Призначення",
+          "paragraphs": [
+            "Відцентровий насос ВН-40 призначений для перекачування чистої води та водних розчинів температурою до 90 градусів Цельсія в системах опалення та водопостачання. Насос не придатний для перекачування горючих рідин."
+          ]
+        },
+        {
+          "heading": "2. Технічні характеристики",
+          "paragraphs": [
+            "Номінальна напруга живлення становить 380 вольтів, частота 50 герців. Споживана потужність — 2,2 кіловата. Максимальна подача насоса — 40 кубічних метрів на годину, а максимальний напір — 32 метри.",
+            "Ступінь захисту корпусу електродвигуна — IP55. Маса насоса без упаковки становить 38 кілограмів."
+          ]
+        },
+        {
+          "heading": "3. Умови експлуатації",
+          "paragraphs": [
+            "Насос працює за температури навколишнього повітря від 5 до 40 градусів Цельсія та відносної вологості не більше 80 відсотків. Установлювати його слід у сухому провітрюваному приміщенні."
+          ]
+        },
+        {
+          "heading": "4. Технічне обслуговування",
+          "paragraphs": [
+            "Змащення підшипників виконують кожні 4 000 годин роботи. Механічне ущільнення вала перевіряють щопівроку та замінюють у разі появи протікання."
+          ]
+        },
+        {
+          "heading": "5. Гарантійні зобов'язання",
+          "paragraphs": [
+            "Виробник гарантує справну роботу насоса протягом 24 місяців з дня продажу за умови дотримання правил експлуатації. Гарантія не поширюється на механічне ущільнення, яке є витратним елементом."
+          ]
+        },
+        {
+          "heading": "6. Комплектність",
+          "paragraphs": [
+            "У комплект постачання входять насос із електродвигуном, пара відповідних фланців, комплект кріплення, паспорт та інструкція з експлуатації. Додатково за замовленням постачається пульт керування із захистом від сухого ходу."
+          ]
+        },
+        {
+          "heading": "7. Правила монтажу",
+          "paragraphs": [
+            "Насос слід монтувати на жорсткій бетонній основі з віброізолювальними прокладками. Перед пуском корпус потрібно повністю заповнити рідиною. Труби повинні бути закріплені так, щоб їхня вага не передавалася на патрубки насоса."
+          ]
+        },
+        {
+          "heading": "8. Транспортування та зберігання",
+          "paragraphs": [
+            "Насос транспортують у вертикальному положенні закритими транспортними засобами. Допустима температура зберігання — від мінус 20 до плюс 50 градусів Цельсія. Після зберігання понад рік перед пуском необхідно прокрутити вал вручну."
+          ]
+        },
+        {
+          "heading": "9. Можливі несправності",
+          "paragraphs": [
+            "Якщо насос не створює напору, перевірте напрям обертання вала та наявність повітря в корпусі. Підвищений шум указує на знос підшипників або кавітацію, яку викликає надто низький тиск на вході."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "uk-docx-temperature-sensor",
+      "language": "uk",
+      "format": "docx",
+      "title": "Технічна специфікація датчика температури ДТ-120",
+      "sections": [
+        {
+          "heading": "1. Опис",
+          "paragraphs": [
+            "Датчик температури ДТ-120 перетворює температуру середовища на уніфікований струмовий сигнал і застосовується в промислових системах автоматизації. Чутливий елемент — платиновий термометр опору Pt100."
+          ]
+        },
+        {
+          "heading": "2. Основні параметри",
+          "paragraphs": [
+            "Основні параметри датчика наведені в таблиці."
+          ],
+          "table": [
+            [
+              "Параметр",
+              "Значення"
+            ],
+            [
+              "Діапазон вимірювання",
+              "від -50 до +200 °C"
+            ],
+            [
+              "Похибка вимірювання",
+              "±0,3 °C"
+            ],
+            [
+              "Вихідний сигнал",
+              "4–20 мА"
+            ],
+            [
+              "Напруга живлення",
+              "від 12 до 30 В постійного струму"
+            ],
+            [
+              "Ступінь захисту",
+              "IP67"
+            ]
+          ]
+        },
+        {
+          "heading": "3. Монтаж",
+          "paragraphs": [
+            "Датчик кріпиться до трубопроводу різьбовим з'єднанням G1/2. Довжина занурювальної частини становить 100 міліметрів. Кабель підключається за двопровідною схемою, максимальна довжина лінії — 300 метрів."
+          ]
+        },
+        {
+          "heading": "4. Повірка та сертифікація",
+          "paragraphs": [
+            "Повірку датчика рекомендовано проводити раз на 2 роки. Виріб відповідає вимогам технічного регламенту з електромагнітної сумісності та має сертифікат відповідності."
+          ]
+        },
+        {
+          "heading": "5. Гарантійні зобов'язання",
+          "paragraphs": [
+            "Гарантійний строк експлуатації датчика становить 36 місяців з дати введення в експлуатацію, але не більше 42 місяців з дати виготовлення."
+          ]
+        },
+        {
+          "heading": "6. Електричне підключення",
+          "paragraphs": [
+            "Для підключення використовується екранований кабель перерізом не менше 0,5 квадратного міліметра. Екран заземлюється лише з боку приймача сигналу. Падіння напруги на лінії не повинно перевищувати 2 вольти."
+          ]
+        },
+        {
+          "heading": "7. Експлуатація у вибухонебезпечних зонах",
+          "paragraphs": [
+            "Датчик у стандартному виконанні не призначений для вибухонебезпечних зон. Для таких зон випускається модифікація ДТ-120Ex з іскробезпечним ланцюгом і додатковим маркуванням."
+          ]
+        },
+        {
+          "heading": "8. Транспортування",
+          "paragraphs": [
+            "Датчики транспортують у заводській упаковці будь-якими закритими видами транспорту. Дозволена температура під час транспортування — від мінус 40 до плюс 60 градусів Цельсія."
+          ]
+        },
+        {
+          "heading": "9. Утилізація",
+          "paragraphs": [
+            "Після закінчення строку служби датчик не підлягає викиданню разом із побутовими відходами. Його необхідно здати в пункт приймання електронного обладнання."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-pdf-router-spec",
+      "language": "en",
+      "format": "pdf",
+      "title": "Model T-200 Industrial Router: Product Specification",
+      "sections": [
+        {
+          "heading": "1. Overview",
+          "paragraphs": [
+            "The T-200 is an industrial cellular router designed for remote monitoring sites such as pumping stations and wind turbines. It provides one LTE modem, four Ethernet ports and a serial port for legacy equipment."
+          ]
+        },
+        {
+          "heading": "2. Electrical specifications",
+          "paragraphs": [
+            "The router is powered by 9 to 48 volts of direct current. Typical power consumption is 6 watts and peaks at 11 watts during LTE transmission. A built-in surge protector tolerates transients of up to 2 kilovolts."
+          ]
+        },
+        {
+          "heading": "3. Environmental limits",
+          "paragraphs": [
+            "The T-200 operates at ambient temperatures from minus 30 to plus 70 degrees Celsius and up to 95 percent non-condensing humidity. The aluminium housing has an IP40 protection rating, so it must be installed inside a cabinet."
+          ]
+        },
+        {
+          "heading": "4. Physical data",
+          "paragraphs": [
+            "The device measures 110 by 80 by 35 millimetres and weighs 420 grams. It mounts on a standard DIN rail or directly on a wall."
+          ]
+        },
+        {
+          "heading": "5. Warranty, support and certification",
+          "paragraphs": [
+            "Hardware is covered by a warranty of 36 months from the shipping date. Firmware updates are published at least twice a year for five years after the product is launched.",
+            "The router carries CE and FCC marks and complies with the EN 61000 series of electromagnetic compatibility standards."
+          ]
+        },
+        {
+          "heading": "6. Connectivity",
+          "paragraphs": [
+            "The LTE modem supports bands 1, 3, 7, 8 and 20 with a peak download speed of 150 megabits per second. Dual SIM slots allow automatic failover to a second operator. The four Ethernet ports run at 100 megabits per second."
+          ]
+        },
+        {
+          "heading": "7. Management and security",
+          "paragraphs": [
+            "The router is configured through a web interface or a remote management platform. It supports IPsec and OpenVPN tunnels, a stateful firewall and signed firmware images. The default administrator password must be changed at first login."
+          ]
+        },
+        {
+          "heading": "8. Mounting instructions",
+          "paragraphs": [
+            "Fix the router to a DIN rail with the metal clip on the rear panel or attach it to a wall with two screws. Leave at least 20 millimetres of free space around the housing for ventilation. Antennas should be placed outside the metal cabinet."
+          ]
+        },
+        {
+          "heading": "9. Troubleshooting",
+          "paragraphs": [
+            "If the status LED blinks red, the SIM card is missing or the modem has no signal. A permanent red light after boot means that the firmware is damaged and must be restored through the recovery mode by holding the reset button for ten seconds."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-docx-inverter-guide",
+      "language": "en",
+      "format": "docx",
+      "title": "Installation Guide for the SunArc 5K Solar Inverter",
+      "sections": [
+        {
+          "heading": "1. Before you begin",
+          "paragraphs": [
+            "This guide explains how to install the SunArc 5K single-phase solar inverter. Installation must be carried out by a qualified electrician. Disconnect all sources of power before opening the wiring compartment."
+          ]
+        },
+        {
+          "heading": "2. Location",
+          "paragraphs": [
+            "Mount the inverter on a vertical wall, at least 30 centimetres away from other devices and out of direct sunlight. The permitted ambient temperature range is minus 25 to plus 60 degrees Celsius. The enclosure is rated IP65 and may be installed outdoors."
+          ]
+        },
+        {
+          "heading": "3. Electrical connection",
+          "paragraphs": [
+            "The maximum DC input voltage is 600 volts and the rated AC output power is 5 kilowatts at 230 volts. Use a copper cable of at least 6 square millimetres for the DC side and protect the AC output with a 25 ampere circuit breaker."
+          ]
+        },
+        {
+          "heading": "4. Commissioning",
+          "paragraphs": [
+            "After wiring, close the cover, switch on the AC breaker first and then the DC isolator. The inverter runs a self-test for about 60 seconds before it starts feeding the grid. A green LED shows normal operation."
+          ]
+        },
+        {
+          "heading": "5. Maintenance and warranty",
+          "paragraphs": [
+            "Inspect the cooling fins and clean them of dust every 12 months. Check the tightness of the terminals once a year. The inverter has no user-serviceable parts inside.",
+            "SunArc provides a standard warranty of 10 years, which can be extended to 15 years if the inverter is registered within 90 days of installation."
+          ]
+        },
+        {
+          "heading": "6. Troubleshooting",
+          "paragraphs": [
+            "A red LED indicates a fault. If the display shows error E02, the grid voltage is outside the permitted range; check the AC breaker and call the utility if the problem persists. Error E05 means that the insulation resistance of the solar array is too low and requires inspection of the DC cables."
+          ]
+        },
+        {
+          "heading": "7. Monitoring",
+          "paragraphs": [
+            "The inverter connects to a home network through built-in Wi-Fi and sends data to the SunArc cloud portal every five minutes. The portal shows daily energy yield, peak power and error history. An internet connection is not required for the inverter to operate."
+          ]
+        },
+        {
+          "heading": "8. Technical data",
+          "paragraphs": [
+            "Conversion efficiency reaches 97.6 percent, and the inverter weighs 18 kilograms. It has two independent maximum power point trackers. The noise level during operation is below 30 decibels."
+          ]
+        },
+        {
+          "heading": "9. Disposal",
+          "paragraphs": [
+            "At the end of its life the inverter must be returned to an authorised collection point for electronic equipment. It must not be disposed of with household waste."
+          ]
+        }
+      ]
+    }
+  ]
+}

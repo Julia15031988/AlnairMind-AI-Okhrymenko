@@ -1,0 +1,241 @@
+{
+  "topic": "public-services",
+  "documents": [
+    {
+      "key": "uk-pdf-library-rules",
+      "language": "uk",
+      "format": "pdf",
+      "title": "Правила користування Центральною міською бібліотекою міста Липівка",
+      "sections": [
+        {
+          "heading": "1. Запис до бібліотеки",
+          "paragraphs": [
+            "Для запису до бібліотеки потрібно пред'явити паспорт або інший документ, що посвідчує особу. Читацький квиток оформлюється безкоштовно протягом одного дня. Діти до 14 років записуються за присутності одного з батьків."
+          ]
+        },
+        {
+          "heading": "2. Строки користування",
+          "paragraphs": [
+            "Книги видаються на 30 календарних днів. Строк можна продовжити один раз на 14 днів, якщо на видання немає черги. Журнали та газети видаються лише для читання в залі."
+          ]
+        },
+        {
+          "heading": "3. Штрафи",
+          "paragraphs": [
+            "За прострочення повернення книги стягується штраф 2 гривні за кожен день за одне видання. У разі втрати книги читач відшкодовує її ринкову вартість або передає рівноцінне видання."
+          ]
+        },
+        {
+          "heading": "4. Години роботи",
+          "paragraphs": [
+            "Бібліотека працює з вівторка по суботу з 10:00 до 19:00. У неділю та понеділок вона зачинена. Останньої п'ятниці місяця проводиться санітарний день."
+          ]
+        },
+        {
+          "heading": "5. Користування комп'ютерами",
+          "paragraphs": [
+            "Безкоштовний доступ до інтернету надається на 60 хвилин на день одному читачу. Заборонено завантажувати програмне забезпечення та переглядати матеріали, що порушують закон."
+          ]
+        },
+        {
+          "heading": "6. Правила поведінки в читальному залі",
+          "paragraphs": [
+            "У читальному залі потрібно дотримуватися тиші та вимкнути звук мобільного телефону. Їжа та напої в зал не допускаються. Забороняється робити записи та позначки у виданнях бібліотеки."
+          ]
+        },
+        {
+          "heading": "7. Міжбібліотечний абонемент",
+          "paragraphs": [
+            "За запитом читача бібліотека замовляє видання з інших бібліотек України. Строк виконання запиту — до 14 днів. Пересилання оплачує читач за тарифами пошти."
+          ]
+        },
+        {
+          "heading": "8. Послуги для дітей",
+          "paragraphs": [
+            "Для дітей до 12 років працює окремий дитячий зал із 10:00 до 17:00. У суботу о 12:00 проводяться заняття гуртка читання. Участь безкоштовна, але потрібна попередня реєстрація."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "uk-docx-subsidy-regulation",
+      "language": "uk",
+      "format": "docx",
+      "title": "Регламент подання заяв на житлову субсидію",
+      "sections": [
+        {
+          "heading": "1. Хто може отримати субсидію",
+          "paragraphs": [
+            "Субсидія призначається домогосподарствам, у яких витрати на оплату комунальних послуг перевищують 15 відсотків сукупного доходу сім'ї. Заявник повинен бути зареєстрований за адресою житла."
+          ]
+        },
+        {
+          "heading": "2. Перелік документів",
+          "paragraphs": [
+            "До заяви додаються паспорт заявника, довідка про склад зареєстрованих осіб, документи про доходи всіх членів домогосподарства за останні шість місяців та квитанції про оплату комунальних послуг."
+          ]
+        },
+        {
+          "heading": "3. Строки розгляду",
+          "paragraphs": [
+            "Рішення про призначення субсидії приймається протягом 10 робочих днів з дня подання повного пакета документів. Про відмову заявника повідомляють письмово з поясненням причин."
+          ]
+        },
+        {
+          "heading": "4. Строк дії субсидії",
+          "paragraphs": [
+            "Субсидія призначається на 12 місяців, починаючи з місяця подання заяви. Для продовження заяву потрібно подати повторно не пізніше ніж за 30 днів до закінчення терміну."
+          ]
+        },
+        {
+          "heading": "5. Оскарження",
+          "paragraphs": [
+            "Рішення про відмову можна оскаржити в обласній комісії протягом одного місяця після його отримання. Скаргу розглядають протягом 15 робочих днів."
+          ]
+        },
+        {
+          "heading": "6. Спосіб подання",
+          "paragraphs": [
+            "Заяву можна подати особисто в центрі надання адміністративних послуг, поштою або через електронний кабінет на порталі. Для електронного подання документи завантажуються у форматі PDF розміром до 5 мегабайтів кожен."
+          ]
+        },
+        {
+          "heading": "7. Зміна обставин",
+          "paragraphs": [
+            "Заявник зобов'язаний повідомити про зміну складу домогосподарства, доходів або місця проживання протягом 10 днів. Приховування таких змін є підставою для припинення субсидії та повернення надмірно виплачених коштів."
+          ]
+        },
+        {
+          "heading": "8. Перерахунок",
+          "paragraphs": [
+            "Розмір субсидії перераховується у разі зміни тарифів на комунальні послуги. Перерахунок виконується автоматично без додаткової заяви."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-pdf-privacy-notice",
+      "language": "en",
+      "format": "pdf",
+      "title": "Privacy Notice of Riverside Library Network",
+      "sections": [
+        {
+          "heading": "1. Who we are",
+          "paragraphs": [
+            "Riverside Library Network operates twelve public libraries and an online lending service. This notice explains which personal data we collect from members and how we use it."
+          ]
+        },
+        {
+          "heading": "2. Data we collect",
+          "paragraphs": [
+            "When you join, we collect your name, address, date of birth and email address. We also record the items you borrow and the times you use library computers. We do not collect data about the books you read in the reading rooms."
+          ]
+        },
+        {
+          "heading": "3. Retention",
+          "paragraphs": [
+            "Borrowing history is deleted 90 days after an item is returned. Membership details are kept for two years after the last visit and are then erased automatically. Computer-use logs are kept for 30 days."
+          ]
+        },
+        {
+          "heading": "4. Your rights",
+          "paragraphs": [
+            "You may ask for a copy of your data, request its correction or ask us to delete it. We reply to such requests within 30 days. Requests are free of charge."
+          ]
+        },
+        {
+          "heading": "5. Sharing",
+          "paragraphs": [
+            "We share personal data only with our software supplier, who acts on our instructions. We never sell data or use it for advertising. A complaint can be sent to the national data protection authority."
+          ]
+        },
+        {
+          "heading": "6. Cookies and the website",
+          "paragraphs": [
+            "Our website uses only essential cookies that remember your language and keep you signed in. We do not use advertising or tracking cookies. Essential cookies expire when you close the browser."
+          ]
+        },
+        {
+          "heading": "7. Children",
+          "paragraphs": [
+            "Children under 13 may join the library only with a parent or guardian who gives consent. We delete a child's membership record one year after it expires."
+          ]
+        },
+        {
+          "heading": "8. Security",
+          "paragraphs": [
+            "Member data is stored in encrypted databases in the European Union. Access is limited to named staff and every access is logged. We test our systems for vulnerabilities once a year."
+          ]
+        },
+        {
+          "heading": "9. Contact",
+          "paragraphs": [
+            "Questions about this notice can be sent to the data protection officer at the address printed on your membership card."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-docx-grant-guidelines",
+      "language": "en",
+      "format": "docx",
+      "title": "Community Grant Programme: Application Guidelines",
+      "sections": [
+        {
+          "heading": "1. Who can apply",
+          "paragraphs": [
+            "Registered non-profit organisations that have operated for at least two years may apply for a community grant. Individuals, political parties and religious congregations are not eligible."
+          ]
+        },
+        {
+          "heading": "2. Funding",
+          "paragraphs": [
+            "Grants range from 2,000 to 15,000 euros. The programme covers up to 80 percent of the project's total cost; the applicant must fund the remaining 20 percent from other sources. Salaries of permanent staff are not covered."
+          ]
+        },
+        {
+          "heading": "3. Deadlines",
+          "paragraphs": [
+            "Applications are accepted twice a year, with deadlines on 15 March and 15 September at 17:00 local time. Late applications are not considered. Applicants are informed of decisions within eight weeks of the deadline."
+          ]
+        },
+        {
+          "heading": "4. Application documents",
+          "paragraphs": [
+            "Each application must include a project description of no more than five pages, a detailed budget, the organisation's latest annual accounts and two letters of support from community partners."
+          ]
+        },
+        {
+          "heading": "5. Reporting",
+          "paragraphs": [
+            "Successful applicants must submit a final report and receipts within 60 days of the end of the project. Unspent funds must be returned to the programme."
+          ]
+        },
+        {
+          "heading": "6. Assessment criteria",
+          "paragraphs": [
+            "Applications are scored on community benefit (40 points), feasibility (30 points), value for money (20 points) and sustainability (10 points). Only applications scoring at least 60 points are funded."
+          ]
+        },
+        {
+          "heading": "7. Payment",
+          "paragraphs": [
+            "Grants are paid in two instalments: 70 percent after the signing of the grant agreement and the remaining 30 percent after approval of the final report."
+          ]
+        },
+        {
+          "heading": "8. Publicity",
+          "paragraphs": [
+            "Funded organisations must acknowledge the programme in all public materials and allow the programme to publish a short description of the project on its website."
+          ]
+        },
+        {
+          "heading": "9. Appeals",
+          "paragraphs": [
+            "Unsuccessful applicants may ask for written feedback within 20 days of the decision. An appeal on procedural grounds must be submitted to the programme board within 30 days."
+          ]
+        }
+      ]
+    }
+  ]
+}

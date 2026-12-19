@@ -1,0 +1,249 @@
+{
+  "topic": "hr-handbook",
+  "documents": [
+    {
+      "key": "uk-pdf-leave-regulation",
+      "language": "uk",
+      "format": "pdf",
+      "title": "Положення про відпустки працівників ТОВ «Зелена Хвиля»",
+      "sections": [
+        {
+          "heading": "1. Щорічна відпустка",
+          "paragraphs": [
+            "Працівникам ТОВ «Зелена Хвиля» надається щорічна основна відпустка тривалістю 24 календарні дні за відпрацьований робочий рік. Право на відпустку за перший рік роботи виникає після шести місяців безперервної роботи.",
+            "Графік відпусток затверджується до 15 січня поточного року. Про дату початку відпустки працівника повідомляють письмово не пізніше ніж за два тижні."
+          ]
+        },
+        {
+          "heading": "2. Тимчасова непрацездатність",
+          "paragraphs": [
+            "Тимчасова непрацездатність підтверджується електронним листком непрацездатності. Працівник зобов'язаний повідомити керівника про хворобу в день її початку."
+          ]
+        },
+        {
+          "heading": "3. Відпустка у зв'язку з навчанням",
+          "paragraphs": [
+            "Працівникам, які поєднують роботу з навчанням, надається додаткова оплачувана відпустка на час сесії тривалістю до 30 календарних днів на рік."
+          ]
+        },
+        {
+          "heading": "4. Відпустка без збереження заробітної плати",
+          "paragraphs": [
+            "За сімейними обставинами працівнику може бути надано відпустку без збереження заробітної плати тривалістю до 15 календарних днів на рік за письмовою заявою."
+          ]
+        },
+        {
+          "heading": "5. Випробувальний строк",
+          "paragraphs": [
+            "Для нових працівників встановлюється випробувальний строк тривалістю три місяці. У цей період щорічна відпустка не надається, але можна скористатися відпусткою без збереження заробітної плати."
+          ]
+        },
+        {
+          "heading": "6. Оплата відпустки",
+          "paragraphs": [
+            "Оплата щорічної відпустки здійснюється не пізніше ніж за три дні до її початку. Розмір відпускних розраховується виходячи із середньоденної заробітної плати за останні 12 місяців."
+          ]
+        },
+        {
+          "heading": "7. Перенесення відпустки",
+          "paragraphs": [
+            "Відпустку може бути перенесено за письмовою згодою працівника та керівника, якщо присутність працівника на роботі необхідна для компанії. Перенесену відпустку потрібно використати до кінця наступного календарного року."
+          ]
+        },
+        {
+          "heading": "8. Відкликання з відпустки",
+          "paragraphs": [
+            "Працівника можна відкликати з відпустки лише за його згодою та з письмовим наказом директора. Невикористані через відкликання дні додаються до відпустки або оплачуються на вибір працівника."
+          ]
+        },
+        {
+          "heading": "9. Відпустка у зв'язку з вагітністю та пологами",
+          "paragraphs": [
+            "Жінкам надається оплачувана відпустка у зв'язку з вагітністю та пологами тривалістю 126 календарних днів: 70 днів до пологів і 56 після них."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "uk-docx-remote-work-rules",
+      "language": "uk",
+      "format": "docx",
+      "title": "Правила дистанційної роботи ТОВ «Техно-Лан»",
+      "sections": [
+        {
+          "heading": "1. Загальні умови",
+          "paragraphs": [
+            "Працівники ТОВ «Техно-Лан» можуть працювати дистанційно за погодженням із безпосереднім керівником. Дистанційна робота не змінює умов оплати праці та тривалості робочого часу."
+          ]
+        },
+        {
+          "heading": "2. Графік",
+          "paragraphs": [
+            "Для більшості посад дозволено до трьох днів дистанційної роботи на тиждень. Обов'язкові командні зустрічі проходять в офісі щовівторка.",
+            "У дні дистанційної роботи працівник має бути доступним у корпоративному месенджері з 10:00 до 16:00."
+          ]
+        },
+        {
+          "heading": "3. Обладнання та компенсації",
+          "paragraphs": [
+            "Компанія надає працівнику ноутбук і монітор. Компенсація за інтернет і електроенергію становить 600 гривень на місяць і виплачується разом із заробітною платою."
+          ]
+        },
+        {
+          "heading": "4. Безпека даних",
+          "paragraphs": [
+            "Працювати з конфіденційними документами можна лише через корпоративний VPN. Забороняється залишати робочий ноутбук без нагляду в громадських місцях."
+          ]
+        },
+        {
+          "heading": "5. Скасування дистанційного режиму",
+          "paragraphs": [
+            "Керівник може скасувати дистанційний режим, повідомивши працівника письмово за 14 календарних днів, якщо продуктивність або якість роботи не відповідають вимогам."
+          ]
+        },
+        {
+          "heading": "6. Охорона праці",
+          "paragraphs": [
+            "Працівник самостійно облаштовує робоче місце вдома відповідно до вимог безпеки та щороку підписує декларацію про відповідність робочого місця. Компанія не відповідає за збитки, спричинені порушенням цих вимог."
+          ]
+        },
+        {
+          "heading": "7. Облік робочого часу",
+          "paragraphs": [
+            "Початок і закінчення робочого дня працівник фіксує в системі обліку часу. Понаднормова робота у дні дистанційної роботи допускається лише за письмовим погодженням керівника."
+          ]
+        },
+        {
+          "heading": "8. Командні зустрічі",
+          "paragraphs": [
+            "Щотижня проводиться загальна зустріч команди тривалістю до 60 хвилин. Присутність на ній обов'язкова, а тих, хто працює дистанційно, підключають через відеозв'язок."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-pdf-leave-handbook",
+      "language": "en",
+      "format": "pdf",
+      "title": "Employee Handbook of Redwood Software: Leave and Probation",
+      "sections": [
+        {
+          "heading": "1. Annual leave",
+          "paragraphs": [
+            "Full-time employees at Redwood Software receive 25 days of paid annual leave per calendar year, plus public holidays. Up to five unused days may be carried over to the first quarter of the next year."
+          ]
+        },
+        {
+          "heading": "2. Sick leave",
+          "paragraphs": [
+            "Employees are paid in full for up to 10 days of sick leave per year. A medical certificate is required for absences longer than three consecutive days. Employees must inform their manager before the start of the working day."
+          ]
+        },
+        {
+          "heading": "3. Parental leave",
+          "paragraphs": [
+            "Primary caregivers are entitled to 16 weeks of paid parental leave, and secondary caregivers to 6 weeks. Leave can be taken at any time during the first 12 months after the birth or adoption."
+          ]
+        },
+        {
+          "heading": "4. Probation",
+          "paragraphs": [
+            "New employees serve a probation period of six months. During probation, either side may end the employment with two weeks' notice; after probation the notice period is two months."
+          ]
+        },
+        {
+          "heading": "5. Public holidays",
+          "paragraphs": [
+            "The company observes the public holidays of the country where the employee works. Employees who are asked to work on a public holiday receive a day off in lieu."
+          ]
+        },
+        {
+          "heading": "6. Unpaid leave",
+          "paragraphs": [
+            "Employees may request up to four weeks of unpaid leave after two years of service. Requests must be submitted at least eight weeks in advance and need the approval of the department head and the HR director."
+          ]
+        },
+        {
+          "heading": "7. Bereavement leave",
+          "paragraphs": [
+            "Employees receive five paid days of leave on the death of a spouse, partner, child or parent, and three days for other close relatives."
+          ]
+        },
+        {
+          "heading": "8. Study leave",
+          "paragraphs": [
+            "The company grants up to five paid days per year for approved professional exams and training courses. Employees who leave within a year after a company-funded course must repay the course fee in full."
+          ]
+        },
+        {
+          "heading": "9. Return of equipment",
+          "paragraphs": [
+            "On leaving the company, employees must return their laptop, access cards and any other equipment on the last working day. Final pay is issued within 10 days after the return of all equipment."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-docx-expense-policy",
+      "language": "en",
+      "format": "docx",
+      "title": "Travel and Expense Policy of Orchard Biotech",
+      "sections": [
+        {
+          "heading": "1. General principles",
+          "paragraphs": [
+            "Orchard Biotech reimburses reasonable business expenses that are approved in advance by a manager. Employees should choose the most economical option that meets business needs."
+          ]
+        },
+        {
+          "heading": "2. Air and rail travel",
+          "paragraphs": [
+            "Economy class must be booked for flights shorter than six hours. Business class is allowed only for flights of six hours or more and requires the approval of a director. Rail journeys are reimbursed in standard class."
+          ]
+        },
+        {
+          "heading": "3. Daily allowance",
+          "paragraphs": [
+            "Employees travelling on business receive a daily allowance of 55 euros in Europe and 80 euros elsewhere. The allowance covers meals and incidental costs; hotel stays are reimbursed separately up to 150 euros per night."
+          ]
+        },
+        {
+          "heading": "4. Mileage",
+          "paragraphs": [
+            "Use of a private car for business is reimbursed at 0.42 euros per kilometre. Employees must record the date, route and distance of each trip."
+          ]
+        },
+        {
+          "heading": "5. Submitting claims",
+          "paragraphs": [
+            "Expense claims must be submitted within 30 days of the end of the trip, with receipts for every item above 25 euros. Claims that are submitted late may be rejected. Approved claims are paid with the next monthly salary."
+          ]
+        },
+        {
+          "heading": "6. Hotels",
+          "paragraphs": [
+            "Hotels must be booked through the company's travel portal. Rooms should be of standard category; suites are not reimbursed. Stays longer than five nights require the approval of a director. Breakfast is reimbursed only when it is included in the room rate."
+          ]
+        },
+        {
+          "heading": "7. Client entertainment",
+          "paragraphs": [
+            "Entertainment expenses for clients may not exceed 60 euros per person and must be approved in advance. The receipt must list the names of all guests and the business purpose."
+          ]
+        },
+        {
+          "heading": "8. Corporate cards",
+          "paragraphs": [
+            "Corporate cards are issued to employees who travel more than six times a year. The card may be used only for business expenses, and every transaction must be matched with a receipt in the expense system within 14 days of the statement."
+          ]
+        },
+        {
+          "heading": "9. Non-reimbursable items",
+          "paragraphs": [
+            "The company does not reimburse fines, alcohol bought without clients, personal entertainment, minibar charges or travel insurance for family members."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "topic": "service-agreement",
+  "documents": [
+    {
+      "key": "uk-pdf-logistics-agreement",
+      "language": "uk",
+      "format": "pdf",
+      "title": "Договір № 14/Л про надання транспортно-експедиційних послуг",
+      "sections": [
+        {
+          "heading": "1. Предмет договору",
+          "paragraphs": [
+            "ТОВ «Сіверко Логістик» (далі — Виконавець) зобов'язується організувати перевезення вантажів Замовника, фізичної особи-підприємця Кравченка О. М., автомобільним транспортом територією України. Перелік маршрутів, вид вантажу та дата подачі транспорту визначаються окремими заявками, які є невід'ємною частиною договору.",
+            "Виконавець має право залучати до виконання договору третіх перевізників, залишаючись відповідальним перед Замовником за їхні дії. Замовник зобов'язаний надати достовірну інформацію про вагу, габарити та особливі вимоги до перевезення вантажу."
+          ]
+        },
+        {
+          "heading": "2. Вартість послуг і порядок розрахунків",
+          "paragraphs": [
+            "Вартість перевезення розраховується за тарифом 18 гривень за кілометр пробігу без урахування податку на додану вартість. Мінімальна вартість одного рейсу становить 4 500 гривень незалежно від відстані.",
+            "Замовник сплачує послуги протягом 10 банківських днів після підписання акта виконаних робіт. Передоплата за цим договором не вимагається.",
+            "За прострочення оплати Замовник сплачує пеню в розмірі 0,1 відсотка від суми боргу за кожен день прострочення, але не більше 10 відсотків від загальної суми договору."
+          ]
+        },
+        {
+          "heading": "3. Умови подачі транспорту",
+          "paragraphs": [
+            "Виконавець подає транспортний засіб під завантаження протягом 24 годин з моменту підтвердження заявки. Якщо транспорт не подано вчасно, Виконавець повертає Замовнику 5 відсотків вартості рейсу.",
+            "Час безоплатного простою під завантаженням і розвантаженням становить 4 години. Кожна наступна година простою оплачується в розмірі 350 гривень, а простій понад дві доби вважається підставою для перегляду маршруту."
+          ]
+        },
+        {
+          "heading": "4. Відповідальність сторін",
+          "paragraphs": [
+            "Виконавець відповідає за втрату або пошкодження вантажу в межах заявленої вартості вантажу. Загальна відповідальність Виконавця за цим договором не може перевищувати 200 000 гривень.",
+            "Сторони звільняються від відповідальності за невиконання зобов'язань у разі настання форс-мажорних обставин, якщо вони письмово повідомили іншу сторону протягом п'яти календарних днів."
+          ]
+        },
+        {
+          "heading": "5. Строк дії та розірвання договору",
+          "paragraphs": [
+            "Договір набирає чинності з 1 лютого 2025 року і діє протягом одного року з автоматичною пролонгацією на той самий строк. Кожна зі сторін може розірвати договір, письмово повідомивши іншу сторону за 30 календарних днів.",
+            "Усі спори, що виникають з договору, розглядаються за місцезнаходженням Виконавця в господарському суді міста Харкова відповідно до законодавства України.",
+            "Сторони зобов'язуються не розголошувати умови договору та комерційну інформацію, отриману під час його виконання, протягом трьох років після припинення договору."
+          ]
+        },
+        {
+          "heading": "6. Страхування вантажу",
+          "paragraphs": [
+            "Замовник може застрахувати вантаж за власний рахунок. Якщо вантаж застраховано на користь Виконавця, вартість страхування включається до рахунку окремим рядком. Страховий випадок підтверджується актом, складеним представниками обох сторін у день виявлення пошкодження.",
+            "Претензії щодо втрати чи пошкодження вантажу приймаються протягом 7 календарних днів з дня доставки; пізніші претензії не розглядаються."
+          ]
+        },
+        {
+          "heading": "7. Документи та порядок обміну",
+          "paragraphs": [
+            "Основними документами за договором є заявка, товарно-транспортна накладна та акт виконаних робіт. Обмін оригіналами документів здійснюється поштою або кур'єром, а сканкопії, надіслані електронною поштою, мають силу до отримання оригіналів.",
+            "Акт виконаних робіт Виконавець надсилає Замовнику не пізніше п'яти днів після завершення перевезення. Якщо Замовник не повернув підписаний акт або мотивовану відмову протягом трьох робочих днів, послуги вважаються прийнятими."
+          ]
+        },
+        {
+          "heading": "8. Реквізити сторін",
+          "paragraphs": [
+            "Виконавець: ТОВ «Сіверко Логістик», юридична адреса — місто Харків, вулиця Садова, 12. Замовник: ФОП Кравченко О. М., місто Полтава, вулиця Лісова, 4. Листування між сторонами здійснюється за зазначеними адресами та на електронні адреси, вказані в заявках."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "uk-docx-it-support-agreement",
+      "language": "uk",
+      "format": "docx",
+      "title": "Договір № ІТ-07 про технічну підтримку інформаційної системи",
+      "sections": [
+        {
+          "heading": "1. Предмет договору",
+          "paragraphs": [
+            "ТОВ «Промінь Софт» (далі — Виконавець) надає ТОВ «Агрос» (далі — Замовник) послуги технічної підтримки системи обліку складських запасів: консультації користувачів, усунення збоїв та встановлення оновлень. Підтримка не включає розробку нових функцій, яка замовляється окремою угодою."
+          ]
+        },
+        {
+          "heading": "2. Рівні обслуговування",
+          "paragraphs": [
+            "Час реакції та час усунення збою залежать від пріоритету звернення і наведені в таблиці."
+          ],
+          "table": [
+            [
+              "Пріоритет",
+              "Час реакції",
+              "Час усунення"
+            ],
+            [
+              "Критичний",
+              "30 хвилин",
+              "4 години"
+            ],
+            [
+              "Високий",
+              "2 години",
+              "1 робочий день"
+            ],
+            [
+              "Звичайний",
+              "1 робочий день",
+              "5 робочих днів"
+            ]
+          ],
+          "after": [
+            "Підтримка надається у робочі дні з 9:00 до 18:00 за київським часом. Для критичних збоїв діє цілодобове чергування."
+          ]
+        },
+        {
+          "heading": "3. Вартість і порядок оплати",
+          "paragraphs": [
+            "Щомісячна плата за підтримку становить 42 000 гривень з урахуванням ПДВ. Замовник оплачує рахунок протягом 15 робочих днів після отримання акта наданих послуг. Індексація вартості можлива не частіше одного разу на рік і не більше ніж на 8 відсотків.",
+            "Якщо Виконавець порушив строк усунення критичного збою, він надає знижку 5 відсотків від місячної плати за кожну повну годину затримки, але не більше 30 відсотків."
+          ]
+        },
+        {
+          "heading": "4. Захист даних",
+          "paragraphs": [
+            "Виконавець обробляє персональні дані лише за документованими вказівками Замовника і зберігає їх на серверах, розташованих в Україні. Про витік даних Виконавець повідомляє Замовника протягом 24 годин з моменту виявлення."
+          ]
+        },
+        {
+          "heading": "5. Відповідальність і розірвання",
+          "paragraphs": [
+            "Відповідальність Виконавця обмежена сумою річної плати за підтримку. Договір укладено на два роки; достроково його можна розірвати, письмово повідомивши іншу сторону за 60 днів.",
+            "До договору застосовується право України, а спори вирішує Господарський суд міста Києва.",
+            "Сторони зберігають конфіденційність умов договору протягом п'яти років після його закінчення."
+          ]
+        },
+        {
+          "heading": "6. Порядок звернень",
+          "paragraphs": [
+            "Звернення подаються через портал підтримки або за телефоном гарячої лінії. Кожному зверненню присвоюється номер, а Замовник отримує підтвердження електронною поштою. Звернення, подані поза робочим часом, реєструються о 9:00 наступного робочого дня, крім критичних.",
+            "Виконавець щомісяця надсилає звіт про кількість звернень, середній час реакції та перелік невирішених проблем не пізніше п'ятого числа наступного місяця."
+          ]
+        },
+        {
+          "heading": "7. Доступ до системи",
+          "paragraphs": [
+            "Замовник надає Виконавцю віддалений доступ до серверів через захищений канал. Доступ надається окремим особам, список яких погоджується письмово, і припиняється в день розірвання договору. Усі дії співробітників Виконавця в системі протоколюються, а журнали зберігаються 12 місяців."
+          ]
+        },
+        {
+          "heading": "8. Обставини непереборної сили",
+          "paragraphs": [
+            "Сторони не відповідають за невиконання зобов'язань, якщо воно спричинене обставинами непереборної сили, зокрема воєнними діями, масштабними відключеннями електроенергії чи стихійними лихами. Сторона, яка не може виконати зобов'язання, повідомляє іншу сторону протягом трьох робочих днів.",
+            "Якщо такі обставини тривають понад 60 днів, будь-яка сторона може розірвати договір без штрафних санкцій."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-pdf-freight-agreement",
+      "language": "en",
+      "format": "pdf",
+      "title": "Freight Services Agreement No. FS-2208",
+      "sections": [
+        {
+          "heading": "1. Scope of services",
+          "paragraphs": [
+            "Northwind Freight Ltd (the Carrier) will transport palletised goods for Harbor Retail plc (the Customer) between the Customer's distribution centre in Rotterdam and its retail stores in Belgium and Germany. Each shipment is booked through a written transport order.",
+            "The Carrier may subcontract carriage to approved partners but remains responsible for their performance. The Customer must declare dangerous goods at the time of booking."
+          ]
+        },
+        {
+          "heading": "2. Charges and payment",
+          "paragraphs": [
+            "The Carrier charges 1.35 euros per kilometre for a full truckload and 38 euros per pallet for part loads. Fuel surcharges are reviewed every quarter and may not exceed 6 percent of the base rate.",
+            "The Customer must pay each invoice within 45 days of the invoice date. Late payments bear interest at 1.5 percent per month."
+          ]
+        },
+        {
+          "heading": "3. Delivery and delays",
+          "paragraphs": [
+            "Goods must be delivered within the time window stated in the transport order. If a delivery is more than four hours late, the Carrier credits the Customer with 10 percent of the freight charge for that shipment.",
+            "Free waiting time at loading and unloading points is two hours; additional waiting is charged at 60 euros per hour."
+          ]
+        },
+        {
+          "heading": "4. Liability",
+          "paragraphs": [
+            "The Carrier's liability for loss of or damage to goods is limited to 8.33 special drawing rights per kilogram of gross weight, in line with international road transport conventions. The Carrier is not liable for indirect losses such as lost profit.",
+            "Neither party is liable for delays caused by events beyond its reasonable control, provided it gives notice within 48 hours."
+          ]
+        },
+        {
+          "heading": "5. Term, termination and confidentiality",
+          "paragraphs": [
+            "This agreement starts on 1 March 2025 and runs for three years. Either party may terminate it for convenience by giving 90 days' written notice.",
+            "The agreement is governed by the laws of the Netherlands, and disputes are submitted to the courts of Rotterdam.",
+            "Each party must keep the terms of this agreement confidential for two years after it ends."
+          ]
+        },
+        {
+          "heading": "6. Insurance and claims",
+          "paragraphs": [
+            "The Carrier maintains goods-in-transit insurance with a minimum cover of 500,000 euros per vehicle. The Customer may request higher cover at its own cost, provided it declares the value of the goods before loading.",
+            "Claims for visible damage must be noted on the delivery receipt, and claims for hidden damage must be notified in writing within seven days of delivery."
+          ]
+        },
+        {
+          "heading": "7. Documents and communication",
+          "paragraphs": [
+            "Each shipment is accompanied by a consignment note signed by the driver and the consignee. Electronic copies of delivery receipts are uploaded to the Carrier's customer portal within 24 hours of delivery. Notices under this agreement must be sent in writing to the addresses of the parties set out on the first page."
+          ]
+        },
+        {
+          "heading": "8. Subcontractors and compliance",
+          "paragraphs": [
+            "The Carrier must ensure that all drivers hold valid licences and comply with driving and rest time regulations. Vehicles used for the Customer's goods must be inspected at least once a year.",
+            "The Carrier shall allow the Customer to audit its compliance records once per calendar year upon 14 days' notice."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "en-docx-it-support-agreement",
+      "language": "en",
+      "format": "docx",
+      "title": "Managed IT Support Agreement",
+      "sections": [
+        {
+          "heading": "1. Services",
+          "paragraphs": [
+            "Brightwave Systems Ltd (the Provider) delivers managed IT support to Cedar Clinic (the Client), including a help desk, workstation maintenance, patch management and monitoring of the clinic's patient record system. Software development and hardware purchases are outside the scope of this agreement."
+          ]
+        },
+        {
+          "heading": "2. Service levels",
+          "paragraphs": [
+            "Response and resolution targets depend on the severity of the incident, as shown in the table below."
+          ],
+          "table": [
+            [
+              "Severity",
+              "Response time",
+              "Resolution target"
+            ],
+            [
+              "Critical",
+              "15 minutes",
+              "2 hours"
+            ],
+            [
+              "High",
+              "1 hour",
+              "8 hours"
+            ],
+            [
+              "Normal",
+              "4 hours",
+              "3 business days"
+            ]
+          ],
+          "after": [
+            "Support hours are 8:00 to 20:00 on weekdays. Critical incidents are covered around the clock, every day of the year."
+          ]
+        },
+        {
+          "heading": "3. Fees and service credits",
+          "paragraphs": [
+            "The monthly support fee is 6,800 pounds excluding VAT. The Client must pay invoices within 30 days of receipt. Fees may be increased once a year by no more than the annual consumer price index.",
+            "If the Provider misses a resolution target for a critical incident, it credits 10 percent of the monthly fee for each additional hour, up to a maximum of 50 percent."
+          ]
+        },
+        {
+          "heading": "4. Data protection",
+          "paragraphs": [
+            "The Provider acts as a data processor and handles patient data only on written instructions from the Client. Data must be stored in the United Kingdom, and a personal data breach must be reported to the Client within 12 hours."
+          ]
+        },
+        {
+          "heading": "5. Liability, term and confidentiality",
+          "paragraphs": [
+            "The Provider's total liability in any contract year is capped at 150 percent of the fees paid in that year. The initial term is 36 months, and either party may terminate with 120 days' written notice.",
+            "English law governs this agreement and the courts of London have exclusive jurisdiction. Confidentiality obligations survive for seven years after termination."
+          ]
+        },
+        {
+          "heading": "6. Incident reporting",
+          "paragraphs": [
+            "Incidents can be reported through the service portal, by email or by calling the help desk. Each report receives a ticket number and an acknowledgement by email. Incidents reported outside support hours are logged at the start of the next working day, except for critical incidents, which are handled immediately."
+          ]
+        },
+        {
+          "heading": "7. Monthly reporting",
+          "paragraphs": [
+            "By the fifth working day of each month the Provider sends the Client a service report with the number of tickets, average response times and any breaches of the service levels. The parties meet each quarter to review the report and agree improvements."
+          ]
+        },
+        {
+          "heading": "8. Access and security",
+          "paragraphs": [
+            "The Client gives the Provider remote access to its systems through a secured connection. Access is limited to named engineers approved by the Client and is revoked on the day this agreement ends. Remote sessions are logged and the logs are kept for 24 months."
+          ]
+        }
+      ]
+    }
+  ]
+}
