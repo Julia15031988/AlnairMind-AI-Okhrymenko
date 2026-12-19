@@ -1,0 +1,67 @@
+{
+  "dataset": {
+    "files": {
+      "corpus/financial-report.json": "c8ac1f9802e4c2301dc57752b1c5f49671a65e7d35842bdde08ef222ed63f654",
+      "corpus/hr-handbook.json": "781dbacf088dce50902dbf0f22542e666baa4a6c7e372ef2968d1d8f0c4848b4",
+      "corpus/public-services.json": "a4d9b7e82499f935dff3d132668d8f538ff8315f2b8c5d853f26863b10e1962e",
+      "corpus/security-policy.json": "ffbaf30ce71ad7a2dd55c757a156eee648d5609739d5bf88fab5fced483442cd",
+      "corpus/service-agreement.json": "f1bb4860af14ed5d2bc45fdd4e62a59038c8975d1c3701940fd5ac406b0f9220",
+      "corpus/technical-spec.json": "2b8f28b0d1499c6a7355f4ed113135fa5749a307e37a5e7a2224bc2ac6cda60f",
+      "queries/dev.jsonl": "4315e29e8a34ebecaa016717b4c522d7950c2bb3c65f4c027d2cf12f5a7c5e2b",
+      "queries/heldout.jsonl": "f1de83863e1f92c02874331e2af0c539dda9205ccc0bf634ec41a7ad66f9a4af"
+    },
+    "pipeline": {
+      "chunk_overlap": 150,
+      "chunk_size": 1000,
+      "chunker_signature": "structure-v1:1000:150",
+      "extractor_version": 1,
+      "max_extracted_characters": 1000000
+    },
+    "sha256": "d5ea5ba2570c27090e86729b7b2f018329ab7d24c80f893700567bd276dcde32",
+    "version": "v1"
+  },
+  "embedding": {
+    "batch_size": 32,
+    "dimension": 384,
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "signature": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3|dim=384|norm=1|q='query: '|p='passage: '"
+  },
+  "environment": {
+    "cpu_count": 16,
+    "created_utc": "2026-12-19T10:30:03+00:00",
+    "database": {
+      "pgvector": "0.8.0",
+      "postgresql": "17.12"
+    },
+    "embedding_device": "cuda",
+    "git_branch": "develop",
+    "git_commit": "bc6671cd45934ffb54500de0cf010cdbf645a34e",
+    "git_dirty": true,
+    "machine": "AMD64",
+    "packages": {
+      "alembic": "1.20.1",
+      "defusedxml": "0.7.1",
+      "fastapi": "0.142.2",
+      "numpy": "2.5.5",
+      "psycopg": "3.3.10",
+      "pydantic": "2.14.4",
+      "pypdf": "7.4.0",
+      "sentence-transformers": "6.3.0",
+      "sqlalchemy": "2.1.10",
+      "starlette": "1.10.0",
+      "torch": "2.6.0+cu124",
+      "transformers": "5.27.1"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.12.3 (tags/v3.12.3:f6650f9, Apr  9 2024, 14:05:25) [MSC v.1938 64 bit (AMD64)]"
+  },
+  "latency_note": "Wall time of POST /search through an in-process TestClient: query embedding, exact pgvector search and the thread hop; no network.",
+  "passes": 3,
+  "retriever": "semantic-phase7-api",
+  "run_id": "20261219T102947Z_v1_dev",
+  "split": "dev",
+  "top_k": 10,
+  "warmup": 2
+}

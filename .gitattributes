@@ -11,3 +11,6 @@
 
 # Frozen evaluation datasets are hashed byte for byte (eval/datasets/*/manifest.json).
 eval/datasets/** text eol=lf
+
+# Archived experiment artifacts are hashed byte for byte: never convert them.
+eval/artifacts/** -text
