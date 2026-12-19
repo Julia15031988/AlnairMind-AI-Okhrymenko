@@ -155,7 +155,9 @@ deletion yet).
 **Status: 8.1 implemented** (`eval/`: frozen synthetic dataset v1 with 24
 documents and 120 queries, metrics, resolver, runner and offline tests). Not
 done: a held-out measurement, keyword search, fusion and reranking (8.2). The
-Phase 7 development baseline is measured (`eval/reports/`). The 75-chunk corpus is small; see
+Phase 7 development baseline is measured (`eval/reports/`). The 8.2 experimental protocol
+(primary metric MRR@10, nine variants, frozen parameters, decision tables) is registered in
+`eval/plans/phase-8.2-comparison-plan.md`; no 8.2 code or experiment exists yet. The 75-chunk corpus is small; see
 `eval/README.md`.
 
 - **Purpose:** improve relevance beyond vector similarity.

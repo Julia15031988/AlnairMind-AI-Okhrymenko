@@ -119,6 +119,12 @@ tests; it is not the Phase 7 implementation and must not produce a baseline.
 
 ## Adding a method (Phase 8.2)
 
+The Phase 8.2 protocol is registered in
+[`plans/phase-8.2-comparison-plan.md`](plans/phase-8.2-comparison-plan.md) before any
+experiment: primary metric, variants, frozen parameters, paired bootstrap, decision
+tables, and the rules that separate exploratory `dev` selection from the single
+confirmatory held-out run. Its hash goes into each run's configuration.
+
 Implement `Retriever` (`eval/retrievers.py`: `name` and `search(query, k)` returning
 `Hit(key=(document key, chunk index), score)`), run it on `dev`, and compare with
 the baseline run of the **same dataset version and pipeline**. Keep a component

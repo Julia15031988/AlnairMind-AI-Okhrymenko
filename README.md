@@ -857,7 +857,9 @@ Recall@10 0.922, MRR@10 0.770, nDCG@10 0.804; see
 [the report](eval/reports/baseline-v1-dev-semantic-phase7.md)); the held-out split has
 not been run. The offline tests (`tests/test_eval_*.py`) run with the
 normal test suite. Limitations, notably the small corpus, are listed in
-[eval/README.md](eval/README.md#limitations).
+[eval/README.md](eval/README.md#limitations). The protocol for the planned keyword and
+hybrid comparison (Phase 8.2, not implemented) is registered in
+[eval/plans/phase-8.2-comparison-plan.md](eval/plans/phase-8.2-comparison-plan.md).
 
 ## Linting and formatting
 

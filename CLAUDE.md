@@ -33,7 +33,7 @@ app/
   services/documents.py document identity, SHA-256 and metadata (synchronous)
   errors.py            error schema and error code to HTTP status mapping
 eval/                  retrieval evaluation (Phase 8.1): frozen dataset v1, metrics,
-                       resolver, runner; not imported by app/ (see eval/README.md)
+                       resolver, runner, plans/ (registered protocols); not imported by app/ (see eval/README.md)
 tests/                 pytest API tests using FastAPI TestClient
 .github/workflows/     CI: pip check, Ruff, pytest (no deployment)
 docs/ROADMAP.md        Proposed phases and acceptance criteria
@@ -162,6 +162,10 @@ passed.
   dataset version and pipeline, through the `Retriever` protocol.
 - If a change affects retrieval behaviour (for example deletion filters), repeat
   the baseline before comparing methods.
+- Experiments follow a plan registered in `eval/plans/` before they run; its hash is
+  recorded in each run. Frozen parameters change only by a dated amendment. Selection
+  on `dev` is exploratory; the held-out split is run once, after the candidate is
+  frozen. Phase 8.2 plan: `eval/plans/phase-8.2-comparison-plan.md`.
 
 ## Text extraction
 
